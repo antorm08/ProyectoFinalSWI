@@ -74,6 +74,8 @@ Los modelos y los CSV no se incluyen en Git. ETA no emite una estimación si fal
 demanda distingue el pronóstico SARIMAX del provisional, e imágenes y vendedores no muestran resultados
 entrenados si faltan sus artefactos. TextRank no necesita entrenamiento.
 
+La [evaluación de los módulos para PERÚ COMPRAS](docs/adaptacion_peru_compras.md) es un experimento independiente; no sustituye los datos ni los modelos de esta aplicación.
+
 Con Docker: `docker compose up --build` → frontend en http://localhost:8080, API en http://localhost:8000/docs.
 
 ## Reparto sugerido (4–5 integrantes)
