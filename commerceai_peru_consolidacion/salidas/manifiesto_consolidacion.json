@@ -1,0 +1,470 @@
+{
+  "estado": "COMPLETO",
+  "generado_utc": "2026-11-28T22:01:18.544959+00:00",
+  "periodo_objetivo": "2022-01 a 2025-12",
+  "meses_esperados": 48,
+  "meses_validos": 48,
+  "meses_faltantes": [],
+  "total_registros": 448009,
+  "columnas_datos": [
+    "FECHA_PROCESO",
+    "RUC_PROVEEDOR",
+    "PROVEEDOR",
+    "RUC_ENTIDAD",
+    "ENTIDAD",
+    "TIPO_PROCEDIMIENTO",
+    "ORDEN_ELECTRÓNICA",
+    "ORDEN_ELECTRÓNICA_GENERADA",
+    "ESTADO_ORDEN_ELECTRÓNICA",
+    "DOCUMENTO_ESTADO_OCAM",
+    "FECHA_FORMALIZACIÓN",
+    "FECHA_ÚLTIMO_ESTADO",
+    "SUB_TOTAL",
+    "IGV",
+    "TOTAL",
+    "ORDEN_DIGITALIZADA",
+    "DESCRIPCIÓN_ESTADO",
+    "DESCRIPCIÓN_CESIÓN_DERECHOS",
+    "ACUERDO_MARCO"
+  ],
+  "observaciones": {
+    "mes_fecha_diferente": 7880
+  },
+  "advertencias": [],
+  "fuentes": [
+    {
+      "mes": "2022-01",
+      "archivo": "ReportePCBienes202201.csv",
+      "filas": 1113,
+      "sha256": "89c60b4704bf7f7a5659bf046cf5df6a0c9842180cca0c410efb5fdecd9d351d",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-0"
+    },
+    {
+      "mes": "2022-02",
+      "archivo": "ReportePCBienes202202.csv",
+      "filas": 8339,
+      "sha256": "14060fd98fe13656592d7b19fc2b016cb771ef48b4f8084e8407830e53c5175f",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-1"
+    },
+    {
+      "mes": "2022-03",
+      "archivo": "ReportePCBienes202203.csv",
+      "filas": 16746,
+      "sha256": "230436046a281220e0479c1aceb04ffc4f0d3bc81b61a0e951feda9506a8dc79",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-2"
+    },
+    {
+      "mes": "2022-04",
+      "archivo": "ReportePCBienes202204.csv",
+      "filas": 13311,
+      "sha256": "80ffd87cbe6b3223b7198afe3c8715f4efd5db0c0730fd6c8d2857da8c4b49ae",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-3"
+    },
+    {
+      "mes": "2022-05",
+      "archivo": "ReportePCBienes202205.csv",
+      "filas": 14392,
+      "sha256": "3fc2fb1f611996ce1cd11cd4ecad69d7c002515533b04c61c15e3748918009e4",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-5"
+    },
+    {
+      "mes": "2022-06",
+      "archivo": "ReportePCBienes202206.csv",
+      "filas": 12035,
+      "sha256": "7c20d8b5bb6d9dc156d954e18e1d30b8b2979b82f62491392ce9698a2f28f03a",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-6"
+    },
+    {
+      "mes": "2022-07",
+      "archivo": "ReportePCBienes202207.csv",
+      "filas": 13072,
+      "sha256": "b76f6874cb79939ef3f2d0a159649eca48b43bfff2832adcbf9e3b64e15a568e",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-7"
+    },
+    {
+      "mes": "2022-08",
+      "archivo": "ReportePCBienes202208.csv",
+      "filas": 13220,
+      "sha256": "8c3000db7c409415c4c2d10115d149d076473a087303c2d25611c33e995235a3",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-8"
+    },
+    {
+      "mes": "2022-09",
+      "archivo": "ReportePCBienes202209.csv",
+      "filas": 13403,
+      "sha256": "253ec454b83651963d696d814a9cd14b81e7872c78502717cb50dfb1621b1e7c",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-9"
+    },
+    {
+      "mes": "2022-10",
+      "archivo": "ReportePCBienes202210.csv",
+      "filas": 11458,
+      "sha256": "e70267654de0664297b1a442cef900266ba39f53594c318b5fc02ed8a6a4caac",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-10"
+    },
+    {
+      "mes": "2022-11",
+      "archivo": "ReportePCBienes202211.csv",
+      "filas": 11520,
+      "sha256": "e3893c8531bfa84616eb29bc2e0476b69865b8e7afffdc657cf6d2efb92b5908",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-11"
+    },
+    {
+      "mes": "2022-12",
+      "archivo": "ReportePCBienes202212.csv",
+      "filas": 8764,
+      "sha256": "4f04afa4f1704e06504d3cb0f02986e68634a741caa7fdad95d4e0dd72a13a0d",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-12"
+    },
+    {
+      "mes": "2023-01",
+      "archivo": "ReportePCBienes202301.csv",
+      "filas": 660,
+      "sha256": "ed7f098e53aab88c817ee7c23e94397b4a448c45e8ae2985626bc1d5a0b68e26",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-13"
+    },
+    {
+      "mes": "2023-02",
+      "archivo": "ReportePCBienes202302.csv",
+      "filas": 6410,
+      "sha256": "adcf4c8627d930a3de4c9efc9e21ee0b2373ec04dcf29a32e0b99f41282cc4a8",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-14"
+    },
+    {
+      "mes": "2023-03",
+      "archivo": "ReportePCBienes202303.csv",
+      "filas": 13088,
+      "sha256": "4ff6badcef335586b9cb07ea2906203b85bd446b1bedcafc2db8cea01c07a78b",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-15"
+    },
+    {
+      "mes": "2023-04",
+      "archivo": "ReportePCBienes202304.csv",
+      "filas": 10257,
+      "sha256": "9a4a1945c37fcf132860eaa3f6ef37a59e9f1f3b84ed490222e56c5487c7e3be",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-16"
+    },
+    {
+      "mes": "2023-05",
+      "archivo": "ReportePCBienes202305.csv",
+      "filas": 12266,
+      "sha256": "292fa5cf55b64b77b21bc659e1219c888e97d5368bbfcd552d4228f73d045575",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-17"
+    },
+    {
+      "mes": "2023-06",
+      "archivo": "ReportePCBienes202306.csv",
+      "filas": 10473,
+      "sha256": "7c0362bc4d0b37be5492bbba0749d733a0aa47d2e383e11ba6e79349f1d35dac",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-18"
+    },
+    {
+      "mes": "2023-07",
+      "archivo": "ReportePCBienes202307.csv",
+      "filas": 10289,
+      "sha256": "4909d43189a5ba08687870463766cb43c032ccc61f97d3f164c2dd2e8ccda42d",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-19"
+    },
+    {
+      "mes": "2023-08",
+      "archivo": "ReportePCBienes202308.csv",
+      "filas": 10409,
+      "sha256": "3dae254edd0394224bf62c2659c7caaa2b664c66bc12131698a1683c41bc9150",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-20"
+    },
+    {
+      "mes": "2023-09",
+      "archivo": "ReportePCBienes202309.csv",
+      "filas": 9789,
+      "sha256": "086ee8d1b7e2168e21e754ae55956b9bb256223d587f936a315c2dd03f534ccb",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-21"
+    },
+    {
+      "mes": "2023-10",
+      "archivo": "ReportePCBienes202310.csv",
+      "filas": 10906,
+      "sha256": "ffcb6e9c98131e3fa2d5b9ff69596599c3f8d8a713ab180d7258ef1fa0cfe3d2",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-22"
+    },
+    {
+      "mes": "2023-11",
+      "archivo": "ReportePCBienes202311.csv",
+      "filas": 11414,
+      "sha256": "4893bf488d2bd8b868ed1aee6461a84cfbf3ec5f64161f39554c552d5b1b26ff",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-23"
+    },
+    {
+      "mes": "2023-12",
+      "archivo": "ReportePCBienes202312.csv",
+      "filas": 10664,
+      "sha256": "28b32522e51bf99423c70b66a734471feccd3514e2f8c06d4e880c158c627561",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-24"
+    },
+    {
+      "mes": "2024-01",
+      "archivo": "ReportePCBienes202401.csv",
+      "filas": 752,
+      "sha256": "9a6560a40409072155b804cf6f93a07de4729314c17a86586fe4e245171fcd0f",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-25"
+    },
+    {
+      "mes": "2024-02",
+      "archivo": "ReportePCBienes202402.csv",
+      "filas": 5716,
+      "sha256": "2d175e4d86ad7839f33909ce993c88c413a57bcacaee1742946c851416563b56",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-26"
+    },
+    {
+      "mes": "2024-03",
+      "archivo": "ReportePCBienes202403.csv",
+      "filas": 10132,
+      "sha256": "9c08f2db4856a910bb5bc7cba27740b45386aadd978470104da11305812bfa8e",
+      "encoding": "utf-8-sig",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-27"
+    },
+    {
+      "mes": "2024-04",
+      "archivo": "ReportePCBienes202404.csv",
+      "filas": 13854,
+      "sha256": "3f490e4e2a521d896400037540bdf6e60d7288baa182400c959a84071078dac7",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-28"
+    },
+    {
+      "mes": "2024-05",
+      "archivo": "ReportePCBienes202405.csv",
+      "filas": 12072,
+      "sha256": "171267d5ce3166dda507b6ac760d3416b35c06ecb67aba061f7ee8a5ba0233bb",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-29"
+    },
+    {
+      "mes": "2024-06",
+      "archivo": "ReportePCBienes202406.csv",
+      "filas": 7880,
+      "sha256": "1e4bd2a9255e88ff7087a3b8e31a0454b20c2a04ca932b5c4aad29fa3be47376",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-30"
+    },
+    {
+      "mes": "2024-07",
+      "archivo": "ReportePCBienes202407.csv",
+      "filas": 8034,
+      "sha256": "d32cf85340744ee9f93e918a5f3f5a8059e243f8be6287a90f8c0a83205a661b",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-31"
+    },
+    {
+      "mes": "2024-08",
+      "archivo": "ReportePCBienes202408.csv",
+      "filas": 7595,
+      "sha256": "d81be1315b3342326a72ea41254f45faf4fab39b2cab1b4eb4dc29c5eed8fe5a",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-32"
+    },
+    {
+      "mes": "2024-09",
+      "archivo": "ReportePCBienes202409.csv",
+      "filas": 8211,
+      "sha256": "432be78c048b5731227d290956a9a4917f4e7671c33fc01a98b58d8aa4606764",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-33"
+    },
+    {
+      "mes": "2024-10",
+      "archivo": "ReportePCBienes202410.csv",
+      "filas": 9291,
+      "sha256": "f41f840aa710ccf15a3f044d5110a6694cb57607b49b8baeeff935c093f36b5d",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-34"
+    },
+    {
+      "mes": "2024-11",
+      "archivo": "ReportePCBienes202411.csv",
+      "filas": 10067,
+      "sha256": "a2ede73164b25d2b24ee2a44b31431bd56995cd07915b2c502b7846e05b06e43",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-35"
+    },
+    {
+      "mes": "2024-12",
+      "archivo": "ReportePCBienes202412.csv",
+      "filas": 9297,
+      "sha256": "8af60589fec42423827cd005b39a613e33b65b0542c0e767dfb5d26df979a82a",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-36"
+    },
+    {
+      "mes": "2025-01",
+      "archivo": "ReportePCBienes202501.csv",
+      "filas": 789,
+      "sha256": "e5e82daf009fb5329b17f3f0b5873cc03ad59ca06b576ed636b21a48a312cc50",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-37"
+    },
+    {
+      "mes": "2025-02",
+      "archivo": "ReportePCBienes202502.csv",
+      "filas": 5249,
+      "sha256": "98a49dcc042684c681189e8e43ec19896cf7e03dc1dcbfe856b58a5efb5fbcf1",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-38"
+    },
+    {
+      "mes": "2025-03",
+      "archivo": "ReportePCBienes202503.csv",
+      "filas": 11250,
+      "sha256": "fbecbc8643a1f2f42e159edec363fcbf2057fa903e7f288928fd6be5300d6b34",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-39"
+    },
+    {
+      "mes": "2025-04",
+      "archivo": "ReportePCBienes202504.csv",
+      "filas": 10999,
+      "sha256": "df374945243ba658278a23495cc824b2ffd53fd2de8b57a907187fd35b2820eb",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-40"
+    },
+    {
+      "mes": "2025-05",
+      "archivo": "ReportePCBienes202505.csv",
+      "filas": 8090,
+      "sha256": "f2a0ac44eb6e42c0ee3718715f65bd4eb6d49473de062f563086e18b421da12f",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-41"
+    },
+    {
+      "mes": "2025-06",
+      "archivo": "ReportePCBienes202506.csv",
+      "filas": 9693,
+      "sha256": "294e5dae751b08dc1f55aeae9f6c0ed8cf36b3c0c91ed500978e2e0768b5038e",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-42"
+    },
+    {
+      "mes": "2025-07",
+      "archivo": "ReportePCBienes202507.csv",
+      "filas": 8207,
+      "sha256": "1e01a4eb06d8490d74858770469c2275666559c50f6886a6d6784f25ea207b09",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-43"
+    },
+    {
+      "mes": "2025-08",
+      "archivo": "ReportePCBienes202508.csv",
+      "filas": 7439,
+      "sha256": "7ec18d271d5c3dac7897531882bcb25e95fa261fb37642461d1d446c884e9821",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-44"
+    },
+    {
+      "mes": "2025-09",
+      "archivo": "ReportePCBienes202509.csv",
+      "filas": 7793,
+      "sha256": "7bc48d7ac713171222c22314053e8f2e60facda13fe12e499af754786732dcb2",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-45"
+    },
+    {
+      "mes": "2025-10",
+      "archivo": "ReportePCBienes202510.csv",
+      "filas": 8112,
+      "sha256": "42ab72c8d7d517f946b40ecc099da6da0a2799f9b7977434c459f136ca21a8df",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-46"
+    },
+    {
+      "mes": "2025-11",
+      "archivo": "ReportePCBienes202511.csv",
+      "filas": 7987,
+      "sha256": "ff44953624ffe7501e24c45a4804b40cebefe318f6c51769b9374a96e4262fd9",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-47"
+    },
+    {
+      "mes": "2025-12",
+      "archivo": "ReportePCBienes202512.csv",
+      "filas": 5502,
+      "sha256": "0707d95d27582cf943bc475d24b79d715eed137e43fa2f19274be3aae9f0d149",
+      "encoding": "cp1252",
+      "separador": ";",
+      "fuente_oficial": "https://www.datosabiertos.gob.pe/dataset/%C3%B3rdenes-de-compra-realizadas-trav%C3%A9s-de-los-cat%C3%A1logos-electr%C3%B3nicos-central-de-compras-48"
+    }
+  ],
+  "salida": "ordenes_peru_compras_2022_2025_COMPLETO.csv",
+  "sha256_salida": "658d83a544b5f7871f490faa6afda9036b9dcc6d592866bcfb430707a90332ec"
+}
