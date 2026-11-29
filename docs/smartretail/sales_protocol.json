@@ -1,0 +1,17 @@
+{
+  "version": "ventas-enaho-v1",
+  "desarrollo": 2024,
+  "comparacion_retrospectiva": 2025,
+  "folds": 5,
+  "grupo_cv": "nconglome si es válido; conglome como respaldo",
+  "actividad": {"activida": "1", "p507": [1, 2], "e13b": 2, "division_ciiu": "47"},
+  "soporte": {"categoria_min": 20, "ciiu3_lugar_min": 30, "rango_percentiles": [0.01, 0.99]},
+  "baselines": ["global", "lugar", "comparable"],
+  "candidatos": {
+    "ridge_log": {"alpha": 10},
+    "hgb_log": {"max_iter": 140, "learning_rate": 0.06, "max_leaf_nodes": 12, "min_samples_leaf": 30, "l2_regularization": 3, "random_state": 2024, "early_stopping": false},
+    "cuantil_log": {"quantile": 0.5, "alpha": 0.005, "solver": "highs"}
+  },
+  "criterio": {"mejora_mae_min": 0.02, "max_degradacion_rmse": 0.08, "max_degradacion_mae_ponderado": 0.03, "max_degradacion_mae_cola": 0.05, "min_folds_con_mejora": 3, "margen_simplicidad": 0.02},
+  "diagnosticos": ["p95_entrenamiento", "ponderado_factora07", "smeared_ridge_no_candidato", "ridge_sin_gestion_no_candidato", "segmentos_con_n20", "bootstrap_conglomerado_500_semilla_2024"]
+}

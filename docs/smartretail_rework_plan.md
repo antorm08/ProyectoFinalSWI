@@ -1,6 +1,6 @@
 # Plan técnico de rework — SmartRetail Perú
 
-**Fases 0–2 · Preparación, M2 y M5** · 29 de noviembre de 2026
+**Fases 0–3 · Preparación, M2, M5 y M1** · 29 de noviembre de 2026
 
 **Rama:** `rework/smartretail-peru` · **Referencia funcional:** `main` en `8494c5479f65c47ba83317c8f630bd74a6e7d624`
 
@@ -15,7 +15,7 @@ El `git status` inicial mostró solo `?? docs/contexto_tecnico_reformulacion.md`
 | 0 | Referencia Git, fuentes, contratos y evaluación | Preparación y verificación de fuentes; sin cambios de ejecución. |
 | 1 | M2 · Pronóstico del mercado | Implementado, evaluado retrospectivamente, integrado y verificado para demo local. [Pruebas y evidencia de M2](smartretail/mercado.md). Sin validación prospectiva. |
 | 2 | M5 · Documentos comerciales | Integrado: texto libre y dos boletines verificados. [Documentación y evaluación](smartretail/documentos.md). Validación humana pendiente. |
-| 3 | M1 · Estimación comercial | Propuesto; solo piloto de viabilidad previo. |
+| 3 | M1 · Estimación comercial | Integrado como referencia transversal con abstención. [Protocolo y resultados](smartretail/estimacion.md); comparación 2025 retrospectiva. |
 | 4 | M4 · Perfilamiento | Propuesto; solo piloto de viabilidad previo. |
 | 5 | M3 · Frescos por foto | Propuesto; solo piloto de viabilidad previo, sin prueba local peruana. |
 | 6 | Dashboard, navegación y presentación | Pendiente. |
@@ -148,4 +148,10 @@ Se integró únicamente M2: `/smartretail/mercado` y `/api/smartretail/v1/mercad
 
 Tras la aprobación de M2, se registraron localmente las Fases 0 y 1 y se integró M5. `/smartretail/documentos` y `/api/smartretail/v1/documentos` sirven texto libre y extractos curados de INEI y PRODUCE. El diagnóstico léxico favoreció Lead-k; las tres técnicas están disponibles y TextRank + MMR es el predeterminado provisional por diseño, sin declarar superioridad semántica ni validación independiente. Repo sin datos originales ni corpus. Ver [M5](smartretail/documentos.md) para reproducibilidad, límites y rúbrica humana.
 
-**Punto de parada actual:** revisar M5 antes de iniciar la Fase 3 (M1). M1, M3, M4 e integración general conservan su orden y no se iniciaron.
+**Punto de control:** M5 cerrado en `3c73b24` tras probar selección de técnica y ambas modalidades. La revisión humana sigue pendiente.
+
+## 10. Cierre de Fase 3 y siguiente revisión
+
+M1 añade `/smartretail/estimacion` y su API de referencia transversal. ENAHO 2024 eligió Ridge en log1p dentro del margen de simplicidad; ENAHO 2025 pasó la compuerta retrospectiva sin ser prueba independiente. Se mantienen límites de soporte y avisos por el sesgo fuerte en ventas altas. Ver [M1](smartretail/estimacion.md) para la preparación compartida de ENAHO y su futura reutilización sin iniciar M4.
+
+**Punto de parada actual:** revisar M1 antes de abrir Fase 4 (M4). M4, M3 e integración general no se iniciaron.

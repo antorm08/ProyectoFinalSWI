@@ -13,6 +13,7 @@ const links: { to: string; label: string; icon: IconName }[] = [
   { to: "/resenas", label: "Resumen de reseñas", icon: "text" },
   { to: "/smartretail/mercado", label: "Mercado · SmartRetail Perú", icon: "chart" },
   { to: "/smartretail/documentos", label: "Documentos · SmartRetail Perú", icon: "text" },
+  { to: "/smartretail/estimacion", label: "Estimación · SmartRetail Perú", icon: "chart" },
 ];
 
 function Navigation({ onNavigate }: { onNavigate?: () => void }) {
@@ -54,7 +55,8 @@ export default function Layout() {
     };
   }, [open]);
   useEffect(() => {
-    document.title = smartretail ? (pathname.startsWith("/smartretail/documentos") ? "Resumen de documentos comerciales · SmartRetail Perú" : "Pronóstico del mercado peruano · SmartRetail Perú")
+    const titles: Record<string, string> = { "/smartretail/documentos": "Resumen de documentos comerciales", "/smartretail/estimacion": "Referencia de ventas minoristas" };
+    document.title = smartretail ? `${titles[pathname.replace(/\/$/, "")] ?? "Pronóstico del mercado peruano"} · SmartRetail Perú`
       : `${links.find((link) => link.to === pathname)?.label ?? "CommerceAI"} · CommerceAI`;
   }, [pathname, smartretail]);
   return <div className="min-h-screen">
