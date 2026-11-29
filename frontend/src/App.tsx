@@ -6,6 +6,7 @@ import Demand from "./pages/Demand";
 import Products from "./pages/Products";
 import Sellers from "./pages/Sellers";
 import Reviews from "./pages/Reviews";
+import PeruMontos from "./pages/PeruMontos";
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
         <Route path="retrasos" element={<Delay />} />
+        <Route path="peru/montos" element={<PeruMontos />} />
         <Route path="demanda" element={<Demand />} />
         <Route path="productos" element={<Products />} />
         <Route path="vendedores" element={<Sellers />} />
