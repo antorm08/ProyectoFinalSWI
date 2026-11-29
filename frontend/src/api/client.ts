@@ -1,7 +1,7 @@
 // Cliente HTTP para la API de CommerceAI (FastAPI).
 const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api";
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${BASE}${path}`, init);
@@ -14,7 +14,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const detail: unknown = body.detail;
     const message = typeof detail === "string" ? detail : Array.isArray(detail)
       ? detail.map((item) => `${Array.isArray(item.loc) ? item.loc.filter((part: unknown) => part !== "body" && part !== "query").join(" · ") : "Campo"}: ${item.msg ?? "Valor no válido"}`).join(". ")
-      : `La API devolvió un error (${res.status}). Inténtalo de nuevo.`;
+      : detail && typeof detail === "object" && "mensaje" in detail && typeof detail.mensaje === "string"
+        ? detail.mensaje
+        : `La API devolvió un error (${res.status}). Inténtalo de nuevo.`;
     throw new Error(message);
   }
   return res.json() as Promise<T>;

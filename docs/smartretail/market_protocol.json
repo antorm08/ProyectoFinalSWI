@@ -1,0 +1,24 @@
+{
+  "version": "market-backtest-v1",
+  "evaluation_mode": "retrospectivo_snapshot_revisado",
+  "horizons": [1, 2, 3],
+  "evaluation_start": "2023-01",
+  "stress_start": "2020-01",
+  "stress_end": "2021-12",
+  "simulated_release_lag_months": 1,
+  "selection": {
+    "min_improvement_h1": 0.05,
+    "min_horizons_better_than_best_baseline": 2,
+    "max_relative_degradation": 0.05,
+    "max_failed_primary_or_lagged": 0,
+    "tie_break": "MAE h1 principal, MAE h2 principal, orden de candidatos"
+  },
+  "models": {
+    "ultimo": {"kind": "baseline"},
+    "estacional_12": {"kind": "baseline", "period": 12},
+    "promedio_3": {"kind": "baseline", "window": 3},
+    "holt_winters": {"kind": "candidate", "trend": "add", "damped_trend": true, "seasonal": "mul", "seasonal_periods": 12},
+    "ets": {"kind": "candidate", "error": "add", "trend": "add", "damped_trend": true, "seasonal": "add", "seasonal_periods": 12, "maxiter": 500},
+    "sarima": {"kind": "candidate", "order": [0, 1, 1], "seasonal_order": [0, 1, 1, 12], "maxiter": 100}
+  }
+}

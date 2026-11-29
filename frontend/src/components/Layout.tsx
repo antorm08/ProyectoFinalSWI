@@ -11,6 +11,7 @@ const links: { to: string; label: string; icon: IconName }[] = [
   { to: "/productos", label: "Clasificación visual", icon: "image" },
   { to: "/vendedores", label: "Segmentación de vendedores", icon: "users" },
   { to: "/resenas", label: "Resumen de reseñas", icon: "text" },
+  { to: "/smartretail/mercado", label: "Mercado · SmartRetail Perú", icon: "chart" },
 ];
 
 function Navigation({ onNavigate }: { onNavigate?: () => void }) {
@@ -34,6 +35,7 @@ export default function Layout() {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const { pathname } = useLocation();
+  const smartretail = pathname.startsWith("/smartretail");
   useEffect(() => {
     if (!open) return;
     const current = dialog.current;
@@ -51,8 +53,9 @@ export default function Layout() {
     };
   }, [open]);
   useEffect(() => {
-    document.title = `${links.find((link) => link.to === pathname)?.label ?? "CommerceAI"} · CommerceAI`;
-  }, [pathname]);
+    document.title = smartretail ? "Pronóstico del mercado peruano · SmartRetail Perú"
+      : `${links.find((link) => link.to === pathname)?.label ?? "CommerceAI"} · CommerceAI`;
+  }, [pathname, smartretail]);
   return <div className="min-h-screen">
     <a href="#contenido" className="sr-only fixed top-3 left-3 z-50 rounded-lg bg-white p-3 font-semibold text-brand-700 focus:not-sr-only">Saltar al contenido</a>
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col overflow-y-auto bg-slate-900 lg:flex"><Navigation /></aside>
@@ -61,7 +64,7 @@ export default function Layout() {
         <div className="flex min-w-0 items-center gap-3"><button type="button" ref={trigger} className="btn-secondary p-2.5 lg:hidden" aria-label="Abrir navegación" aria-expanded={open} aria-controls="navegacion-movil" onClick={() => setOpen(true)}><Icon name="menu" /></button><p className="text-sm font-semibold text-slate-800">Centro de operaciones</p></div>
       </header>
       <main id="contenido" tabIndex={-1} className="mx-auto min-w-0 max-w-400 p-4 outline-none sm:px-6 sm:py-5"><Outlet /></main>
-      <footer className="mx-4 flex flex-wrap justify-between gap-2 border-t border-slate-200 py-3 text-xs text-slate-500 sm:mx-6"><span>CommerceAI</span><span>{pathname.replace(/\/$/, "") === "/peru/montos" ? "PEN · Perú" : "BRL · Brasil"}</span></footer>
+      <footer className="mx-4 flex flex-wrap justify-between gap-2 border-t border-slate-200 py-3 text-xs text-slate-500 sm:mx-6"><span>{smartretail ? "SmartRetail Perú" : "CommerceAI"}</span><span>{smartretail ? "Indicadores · Perú" : pathname.replace(/\/$/, "") === "/peru/montos" ? "PEN · Perú" : "BRL · Brasil"}</span></footer>
     </div>
     {open && <dialog ref={dialog} id="navegacion-movil" aria-label="Navegación de CommerceAI" onCancel={() => setOpen(false)} onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }} className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-slate-950/50">
       <div className="flex h-full w-72 max-w-[90vw] flex-col overflow-y-auto bg-slate-900 text-white"><button type="button" autoFocus onClick={() => setOpen(false)} className="m-3 ml-auto flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-slate-200 hover:bg-slate-800"><Icon name="close" />Cerrar</button><Navigation onNavigate={() => setOpen(false)} /></div>
