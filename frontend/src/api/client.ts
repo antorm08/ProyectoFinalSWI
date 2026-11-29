@@ -49,6 +49,16 @@ export interface DeliveryDurationOutput {
   mae_desarrollo_dias: number;
   mae_agosto_retrospectivo_dias: number;
 }
+export interface PeruMontoInput { familia: string; ruc_entidad: string }
+export interface PeruMontoOutput {
+  monto_estimado_pen: number; moneda: "PEN"; modo: "simulador_academico_retrospectivo";
+  modelo: "HistGradientBoostingRegressor"; version: string; corte_ajuste: string;
+  artefacto_sha256: string; antecedentes_par: number;
+}
+export interface PeruMontoCatalog {
+  version: string; corte_ajuste: string; minimo_antecedentes: number;
+  familias: { familia: string; entidades: { ruc_entidad: string; nombre: string; antecedentes: number }[] }[];
+}
 export interface ForecastPoint {
   fecha: string; valor: number; tipo: "historico" | "pronostico";
   /** Extremos de la banda de incertidumbre; nulos en los puntos históricos. */
@@ -100,6 +110,10 @@ export const api = {
   predictDelay: (d: DelayInput, signal?: AbortSignal) => request<DelayOutput>("/delay/predict", { ...json(d), signal }),
   predictDeliveryDuration: (d: DeliveryDurationInput, signal?: AbortSignal) =>
     request<DeliveryDurationOutput>("/delay/predict-duration", { ...json(d), signal }),
+  peruMontoCatalog: (signal?: AbortSignal) => request<PeruMontoCatalog>("/peru/v1/montos/catalogos", { signal }),
+  estimatePeruMonto: (d: PeruMontoInput, signal?: AbortSignal) =>
+    request<PeruMontoOutput>("/peru/v1/montos/estimar", { ...json(d), signal }),
+  peruMontoDiagnosticUrl: `${BASE}/peru/v1/montos/diagnostico`,
   forecast: (horizonte: number, historico = 90, nivel = 0.8, signal?: AbortSignal) =>
     request<DemandOutput>(`/demand/forecast?horizonte=${horizonte}&historico=${historico}&nivel=${nivel}`, { signal }),
   classifyProduct: (file: File, signal?: AbortSignal) => {
