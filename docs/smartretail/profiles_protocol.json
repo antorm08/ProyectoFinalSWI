@@ -1,0 +1,26 @@
+{
+  "version": "perfiles-enaho-v1",
+  "cohorte_desarrollo": 2024,
+  "cohorte_transferencia_retrospectiva": 2025,
+  "algoritmos": ["reglas", "kmeans", "ward"],
+  "k_evaluados": [2, 3, 4, 5, 6],
+  "semillas": [2024, 31, 83, 159],
+  "bootstrap": {"replicas": 12, "semilla": 202411, "unidad": "conglomerado"},
+  "base": {"transformacion": "log", "peso_categorico": 1.0, "percentiles": [0.01, 0.99], "min_categoria": 20},
+  "sensibilidades": [
+    {"id": "sin_log", "transformacion": "lineal"},
+    {"id": "sin_recorte", "percentiles": [0, 1]},
+    {"id": "peso_cat_mitad", "peso_categorico": 0.5},
+    {"id": "peso_cat_doble", "peso_categorico": 2.0},
+    {"id": "sin_lugar", "excluir": ["lugar"]},
+    {"id": "sin_gestion", "excluir": ["registro", "contabilidad"]}
+  ],
+  "criterios": {
+    "fraccion_min": 0.05, "silhouette_min": 0.12, "ari_mediana_min": 0.55, "ari_ward_asignacion_min": 0.85,
+    "sensibilidad_min": 0.45, "rasgos_min": 2, "delta_categoria": 0.15,
+    "delta_numerico": {"antiguedad_meses": 12, "personas_ocupadas": 1, "meses_operados_12m": 2},
+    "margen_estabilidad": 0.07
+  },
+  "privacidad": {"min_celda": 20, "min_perfil": 30},
+  "seleccion": "Excluir reglas de la elección; exigir mínimo de tamaño, separación, estabilidad bootstrap/semillas y rasgos distintos por perfil. Las sensibilidades sin log, sin recorte y peso categórico requieren mediana ARI >= sensibilidad_min. Entre elegibles dentro de margen_estabilidad del mejor ARI bootstrap, preferir k menor, mayor ARI bootstrap, luego mayor Silhouette. Si no pasan, bloquear perfiles. Transferencia solo descriptiva, no reordenar por 2025."
+}

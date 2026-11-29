@@ -93,7 +93,7 @@ def remove_repeat_homes(reference: pd.DataFrame, comparison: pd.DataFrame):
     return comparison.loc[~repeated].copy(), int(repeated.sum())
 
 
-def retail(joined: pd.DataFrame, counts: dict, classes: set[str], year: int):
+def retail(joined: pd.DataFrame, counts: dict, classes: set[str], year: int, *, require_sales: bool = True):
     x = joined.loc[joined["_merge"].eq("both")].copy()
     x = x.loc[x.p507.isin([1, 2])]
     counts["ocupacion_elegible"] = len(x)
@@ -105,8 +105,12 @@ def retail(joined: pd.DataFrame, counts: dict, classes: set[str], year: int):
     counts["salto_local"] = int(x.e2.isin([1, 2, 3, 4, 5]).sum())
     counts["local_salto_inconsistente"] = int((x.e2.isin([1, 2, 3, 4, 5]) & (x.e3.notna() | x.e4a5.notna())).sum())
     counts["ventas_cero_observadas"] = int(x.e17t.eq(0).sum())
-    x = x.loc[integral(x.e17t, 0, 999998)].copy()  # 999999: centinela oficial de ambos diccionarios
-    counts["ventas_validas"] = len(x)
+    valid_sales = integral(x.e17t, 0, 999998)  # 999999: centinela oficial de ambos diccionarios
+    counts["ventas_validas"] = int(valid_sales.sum())
+    if require_sales:
+        x = x.loc[valid_sales].copy()
+    else:
+        x["e17t"] = x.e17t.where(valid_sales)
     valid_age = integral(x.e6a, 0, 98) & integral(x.e6b, 0, 11)
     # 2024 documenta 99 como centinela de e8a; es conservador excluirlo también en 2025.
     valid = {
@@ -116,11 +120,12 @@ def retail(joined: pd.DataFrame, counts: dict, classes: set[str], year: int):
         "departamento": x.ubigeo.astype("string").str.fullmatch(r"(?:0[1-9]|1[0-9]|2[0-5])\d{4}", na=False),
     }
     counts["predictores_invalidos_por_campo"] = {k: int((~v).sum()) for k, v in valid.items()}
-    x = x.loc[pd.DataFrame(valid).all(axis=1)].copy()
+    required = valid if require_sales else {k: v for k, v in valid.items() if k != "departamento"}
+    x = x.loc[pd.DataFrame(required).all(axis=1)].copy()
     x["antiguedad_meses"] = x.e6a * 12 + x.e6b
     x["personas_ocupadas"] = x.e8a
     x["meses_operados_12m"] = x.e9a
-    x["departamento"] = x.ubigeo.str[:2]
+    x["departamento"] = x.ubigeo.str[:2].where(valid["departamento"])
     for target, source in [("registro", "e1"), ("contabilidad", "e1b"), ("lugar", "e2")]:
         x[target] = x[source].astype(int).astype(str)
     x["peso"] = x.factora07.where(np.isfinite(x.factora07) & x.factora07.gt(0))
@@ -133,9 +138,9 @@ def retail(joined: pd.DataFrame, counts: dict, classes: set[str], year: int):
     return x[KEY + ["nconglome", "grupo", "e17t", "peso"] + FEATURES].copy()
 
 
-def prepare(root: Path):
+def prepare(root: Path, *, require_sales: bool = True):
     _, manifest = load_manifest(MANIFEST)
-    sources = {s.id: s for s in manifest if "M1" in s.modules}
+    sources = {s.id: s for s in manifest if ("M1" if require_sales else "M4") in s.modules}
     for s in sources.values():
         verify_source(root, s)
     results, counts, titles, all_homes = {}, {}, {}, {}
@@ -151,7 +156,7 @@ def prepare(root: Path):
         titles[year] = dict(zip(catalog.codrev4, catalog.rnombre))
         all_homes[year] = employment
         joined, counts[year] = join_main(independent, employment[KEY + EMPLOYMENT])
-        results[year] = retail(joined, counts[year], set(titles[year]), year)
+        results[year] = retail(joined, counts[year], set(titles[year]), year, require_sales=require_sales)
     if titles[2024].keys() != titles[2025].keys():
         raise ValueError("Clases CIIU 47 no comparables")
     results[2025], n = remove_repeat_homes(all_homes[2024], results[2025])
