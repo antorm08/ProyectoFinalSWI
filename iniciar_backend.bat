@@ -1,5 +1,5 @@
 @echo off
-REM Inicia la API de CommerceAI en http://localhost:8000 (docs en /docs)
+REM Inicia la API de SmartRetail Peru en http://localhost:8000 (docs en /docs)
 cd /d "%~dp0backend"
 if not exist ".venv\Scripts\python.exe" (
     echo Creando backend\.venv con Python 3.12...

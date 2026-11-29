@@ -1,4 +1,10 @@
-# CommerceAI – Sistema inteligente de comercio electrónico y logística
+# SmartRetail Perú
+
+Aplicación principal para que pequeños comercios peruanos y asesores empresariales puedan consultar información comercial y usarla en sus decisiones. El inicio está en `/`; `/smartretail` lleva al mismo panel. Para ejecutar la demo con los artefactos locales y consultar las cinco herramientas, ver la [integración de SmartRetail Perú](docs/smartretail/integracion.md).
+
+## CommerceAI: aplicación histórica
+
+El dashboard histórico se conserva en `/commerceai`. Las instrucciones y componentes de esta sección corresponden a esa aplicación.
 
 Plataforma web para analizar pedidos, entregas y satisfacción de clientes con 5 componentes de IA:
 

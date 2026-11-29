@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { classifyFresh, freshModel, type FreshModel, type FreshResult } from "../../api/fresh";
-import { ChartCard, EmptyState, ErrorBox, FormField, LoadingState, Notice, PageHeader, StatusBadge } from "../../components/common";
+import { ChartCard, EmptyState, ErrorBox, FormField, LoadingState, MetricCard, Notice, PageHeader, StatusBadge } from "../../components/common";
+import EvaluationDialog from "../../components/EvaluationDialog";
+import Icon from "../../components/Icon";
 import { useApiAction, useApiQuery } from "../../hooks/useApi";
 
 const names: Record<string, string> = {
@@ -17,6 +19,11 @@ function Evaluation({ model }: { model: FreshModel }) {
   const best = model.modelo ? rows[model.modelo] : null;
   if (!best) return null;
   return <div className="space-y-4">
+    <div className="grid gap-3 sm:grid-cols-2">
+      <MetricCard label="Modelo seleccionado" value={model.modelo && names[model.modelo]} detail="Clasificación de productos frescos" />
+      <MetricCard label="F1 macro" value={score(best.f1_macro)}
+        detail={split === "validacion" ? "Validación" : "Prueba oficial revisitada"} icon="image" />
+    </div>
     <ChartCard title="Evaluación del clasificador" description="La prueba oficial ya se consultó en el piloto. La validación externa con fotos peruanas está pendiente.">
       <div className="mb-3 max-w-sm"><FormField id="fresh-split" label="Partición de evaluación">
         <select id="fresh-split" className="input min-h-11" value={split} onChange={e => setSplit(e.target.value as typeof split)}>
@@ -27,8 +34,8 @@ function Evaluation({ model }: { model: FreshModel }) {
       <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Comparación de modelos de frescos">
         <table className="data-table"><caption className="sr-only">Comparación de modelos</caption>
           <thead><tr>{["Modelo", "Exactitud", "Exactitud balanceada", "Precisión macro", "Recall macro", "F1 macro"].map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
-          <tbody>{Object.entries(rows).map(([id, m]) => <tr key={id}>
-            <th scope="row" className="p-3 text-left">{names[id] ?? id}{id === model.modelo && " · Seleccionado"}</th>
+          <tbody>{Object.entries(rows).map(([id, m]) => <tr key={id} className={id === model.modelo ? "bg-brand-50" : undefined}>
+            <th scope="row" className="p-3 text-left">{names[id] ?? id} {id === model.modelo && <StatusBadge tone="info">Seleccionado</StatusBadge>}</th>
             {[m.accuracy, m.balanced_accuracy, m.precision_macro, m.recall_macro, m.f1_macro].map((v, i) => <td key={i}>{score(v)}</td>)}
           </tr>)}</tbody>
         </table>
@@ -77,10 +84,12 @@ export default function FreshProducts() {
   const installed = model.data?.estado === "disponible";
   const result = request.data;
   const resetFeedback = () => { setChoice(""); setRejected(false); };
-  return <div className="space-y-4">
+  return <div className="mx-auto max-w-6xl space-y-4">
     <PageHeader eyebrow="SmartRetail Perú · Catalogación visual" title="Categorías de productos frescos"
       subtitle="Carga la foto de un solo producto para obtener una sugerencia que puedas revisar. No identifica marcas, SKU ni variedades agrícolas."
-      actions={<StatusBadge tone="info">Sugerencias revisables</StatusBadge>} />
+      actions={installed && model.data && <EvaluationDialog eyebrow="Catalogación inteligente · Grocery Store Dataset">
+        <Evaluation model={model.data} />
+      </EvaluationDialog>} />
     <Notice title="Alcance limitado" tone="warning">
       El modelo no reconoce todos los productos ni evalúa maduración, calidad, precio, peso o seguridad alimentaria.
       Una puntuación alta no descarta un objeto fuera del catálogo. La generalización a comercios peruanos no se ha validado.
@@ -89,15 +98,11 @@ export default function FreshProducts() {
     <ErrorBox onRetry={model.retry}>{model.error}</ErrorBox>
     {model.data && !installed && <ErrorBox onRetry={model.retry}>{model.data.advertencias[0]}</ErrorBox>}
     {installed && model.data && <>
-      <ChartCard title="Categorías admitidas" description="Se excluyen sandía, camote y ajíes; la categoría pimiento se limita a morrón.">
-        <ul className="flex flex-wrap gap-2">{model.data.categorias.map(c => <li key={c.clase_id}>
-          <StatusBadge>{c.etiqueta_es}</StatusBadge>
-        </li>)}</ul>
-      </ChartCard>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <ChartCard title="Fotografía" description="JPEG o PNG, hasta 5 MiB y 20 megapíxeles. La foto se procesa para responder, sin guardarse en un catálogo.">
           <FormField id="fresh-photo" label="Seleccionar fotografía">
-            <input id="fresh-photo" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" className="input min-h-11"
+            <input id="fresh-photo" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+              className="input min-h-11 file:mr-3 file:rounded-md file:border-0 file:bg-brand-100 file:px-3 file:py-1 file:font-semibold file:text-brand-700"
               onChange={e => {
                 request.reset(); resetFeedback();
                 const selected = e.target.files?.[0] ?? null;
@@ -106,12 +111,14 @@ export default function FreshProducts() {
               }} />
           </FormField>
           <ErrorBox>{invalid}</ErrorBox>
-          <div className="my-3 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-2">
+          <div className="my-3 rounded-xl border border-dashed border-blue-200 bg-brand-50/60 p-2">
             {preview ? <img src={preview} className="mx-auto max-h-64 max-w-full object-contain" alt="Vista previa de la fotografía seleccionada" />
               : <EmptyState icon="image" title="Selecciona una fotografía" description="Prefiere un producto visible y un fondo sencillo." />}
           </div>
-          <button className="btn-primary min-h-11" type="button" disabled={!file || request.loading}
-            onClick={() => { if (file) { resetFeedback(); void request.run(signal => classifyFresh(file, signal)); } }}>Clasificar fotografía</button>
+          <button className="btn-primary min-h-11 w-full sm:w-auto" type="button" disabled={!file || request.loading}
+            onClick={() => { if (file) { resetFeedback(); void request.run(signal => classifyFresh(file, signal)); } }}>
+            <Icon name="image" className="h-4 w-4" /> Clasificar fotografía
+          </button>
         </ChartCard>
         <ChartCard title="Resultado de clasificación" description="Puedes aceptar, corregir o descartar la sugerencia.">
           {request.loading && <LoadingState label="Clasificando fotografía…" />}
@@ -121,7 +128,16 @@ export default function FreshProducts() {
               : <div className="rounded-lg bg-brand-50 p-3"><p className="text-xs font-semibold text-brand-700">Categoría sugerida</p>
                 <p className="mt-1 text-lg font-bold">{result.top_k[0].etiqueta_es}</p></div>}
             <h3 className="font-semibold">Alternativas · puntuaciones sin calibrar</h3>
-            <ol className="list-decimal space-y-2 pl-5 text-sm">{result.top_k.map(r => <li key={r.clase_id}><span>{r.etiqueta_es}</span>{" · "}<strong>{score(r.puntuacion)}</strong></li>)}</ol>
+             <ol className="space-y-2 text-sm">{result.top_k.map((r, index) => <li key={r.clase_id} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+               <div className="flex items-center gap-2">
+                 <span className="rounded bg-white px-2 py-0.5 text-xs font-semibold text-slate-600">{index + 1}</span>
+                 <span className="flex-1 font-medium">{r.etiqueta_es}</span>
+                 <strong className="tabular-nums">{score(r.puntuacion)}</strong>
+               </div>
+               <div aria-hidden="true" className="mt-2 h-1.5 rounded-full bg-slate-200">
+                 <div className="h-full rounded-full bg-brand-700" style={{ width: `${r.puntuacion * 100}%` }} />
+               </div>
+             </li>)}</ol>
             <p className="text-sm text-slate-600">Estas puntuaciones no equivalen a probabilidades verificadas de acierto.</p>
             <FormField id="fresh-correction" label="Elegir otra categoría (solo esta pantalla)">
               <select id="fresh-correction" className="input min-h-11" value={choice} onChange={e => { setChoice(e.target.value); setRejected(false); }}>
@@ -135,7 +151,11 @@ export default function FreshProducts() {
           </div> : !request.loading && !request.error && <EmptyState icon="layers" title="Sin resultado" description="Selecciona una fotografía y solicita la clasificación." />}
         </ChartCard>
       </div>
-      <Evaluation model={model.data} />
+      <ChartCard title="Categorías admitidas" description="Se excluyen sandía, camote y ajíes; la categoría pimiento se limita a morrón.">
+        <ul className="flex flex-wrap gap-2">{model.data.categorias.map(c => <li key={c.clase_id}>
+          <StatusBadge tone="info">{c.etiqueta_es}</StatusBadge>
+        </li>)}</ul>
+      </ChartCard>
     </>}
   </div>;
 }

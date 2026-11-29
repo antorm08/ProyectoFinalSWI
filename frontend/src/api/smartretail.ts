@@ -35,7 +35,8 @@ const MARKET = "/smartretail/v1/mercado";
 export const marketCatalog = (signal: AbortSignal) =>
   request<{ indicadores: IndicatorStatus[] }>(`${MARKET}/indicadores`, { signal });
 
-export function marketForecast(indicator: IndicatorId, horizon: Horizon, signal: AbortSignal) {
+export function marketForecast(indicator: IndicatorId, horizon: Horizon, signal: AbortSignal, history?: number) {
   const query = new URLSearchParams({ indicador: indicator, horizonte_meses: String(horizon) });
+  if (history !== undefined) query.set("historico_meses", String(history));
   return request<MarketForecast>(`${MARKET}/pronostico?${query}`, { signal });
 }

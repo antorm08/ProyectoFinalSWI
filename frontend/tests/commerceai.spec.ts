@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 // Integración con la API local real: no se sustituyen resultados por métricas ficticias.
 const cnnMetrics = JSON.parse(readFileSync(new URL("../../docs/clasificacion_productos_metricas.json", import.meta.url), "utf8"));
 const routes = [
-  ["/", "Dashboard ejecutivo"],
+  ["/commerceai", "Dashboard ejecutivo"],
   ["/retrasos", "Tiempo de entrega"],
   ["/demanda", "Pronóstico de demanda"],
   ["/productos", "Clasificación visual"],
@@ -162,7 +162,7 @@ test("clasificación histórica conserva su endpoint y contrato", async ({ reque
 });
 
 test("dashboard mantiene los indicadores técnicos en una sección secundaria", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/commerceai");
   await expect(page.getByText("Pedidos previstos", { exact: true })).toBeVisible();
   const health = await (await page.request.get("http://localhost:8000/api/health")).json();
   if (!health.modelos.demanda && !health.datos_olist.orders) {
@@ -408,7 +408,7 @@ test("reseñas por categoría y plataforma separan reclamos y elogios con datos 
 
 test("errores de conexión son visibles y se puede reintentar", async ({ page }) => {
   await page.route("**/api/health", (route) => route.abort("failed"));
-  await page.goto("/");
+  await page.goto("/commerceai");
   await expect(page.getByRole("alert")).toContainText("No se pudo conectar");
   await page.getByText("Estado del sistema", { exact: true }).click();
   await expect(page.getByText("Estado no confirmado").first()).toBeVisible();

@@ -19,8 +19,13 @@ test("explora cohortes reales, centroides, distribuciones y evaluación", async 
   }
   await page.getByLabel("Característica para comparar").selectOption("actividad");
   await expect(page.getByRole("table", { name: "P1 · Actividad CIIU (grupo)" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Métricas de configuraciones" }).locator("tbody tr")).toHaveCount(11);
-  await expect(page.getByText("Doble peso categórico", { exact: true })).toBeVisible();
+  const dialog = page.getByRole("dialog", { name: "Detalles y evaluación del modelo" });
+  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: "Detalles y evaluación del modelo" }).click();
+  await expect(dialog.getByRole("region", { name: "Métricas de configuraciones" }).locator("tbody tr")).toHaveCount(11);
+  await expect(dialog.getByText("Doble peso categórico", { exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: "Cerrar" }).click();
+  await expect(field).toHaveValue("2025");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   expect((await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa"]).analyze()).violations).toEqual([]);
 });

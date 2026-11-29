@@ -21,7 +21,14 @@ test("carga una foto de Grocery, muestra la clasificación real y permite revisa
   await expect(page.getByText(/Elección local: Pera/)).toBeVisible();
   await page.getByRole("button", { name: "Rechazar resultado" }).click();
   await expect(page.getByText(/Resultado rechazado/)).toBeVisible();
-  await expect(page.getByRole("region", { name: "Matriz de confusión de frescos" }).locator("tbody tr")).toHaveCount(8);
+  const dialog = page.getByRole("dialog", { name: "Detalles y evaluación del modelo" });
+  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: "Detalles y evaluación del modelo" }).click();
+  await expect(dialog.getByRole("region", { name: "Matriz de confusión de frescos" }).locator("tbody tr")).toHaveCount(8);
+  await dialog.getByLabel("Partición de evaluación").selectOption("validacion");
+  await expect(dialog.getByLabel("Partición de evaluación")).toHaveValue("validacion");
+  await dialog.getByRole("button", { name: "Cerrar" }).click();
+  await expect(page.getByText(/Resultado rechazado/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   expect((await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa"]).analyze()).violations).toEqual([]);
 });

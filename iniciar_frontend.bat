@@ -1,5 +1,5 @@
 @echo off
-REM Inicia la web de CommerceAI en http://localhost:5173
+REM Inicia SmartRetail Peru en http://localhost:5173
 cd /d "%~dp0frontend"
 if not exist "node_modules\.bin\vite.cmd" (
     echo Instalando dependencias del frontend...

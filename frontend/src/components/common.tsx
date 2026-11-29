@@ -49,8 +49,12 @@ export function LoadingState({ label = "Consultando información…" }: { label?
   return <div role="status" className="flex min-h-24 items-center justify-center gap-2 text-sm text-slate-600"><Icon name="refresh" className="h-4 w-4 animate-spin motion-reduce:animate-none" />{label}</div>;
 }
 
-export function FormField({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) {
-  return <div className="min-w-0"><label htmlFor={id} className="label">{label}</label>{children}{hint && <p id={`${id}-hint`} className="mt-1 text-xs leading-5 text-slate-500">{hint}</p>}</div>;
+export function FormField({ id, label, hint, required, children }: { id: string; label: string; hint?: string; required?: boolean; children: ReactNode }) {
+  return <div className="min-w-0">
+    <label htmlFor={id} className="label">{label}{required && <span aria-hidden="true" className="text-red-700"> *</span>}</label>
+    {children}
+    {hint && <p id={`${id}-hint`} className="mt-1 text-xs leading-5 text-slate-500">{hint}</p>}
+  </div>;
 }
 
 export function ChartCard({ title, description, children }: { title: string; description: string; children: ReactNode }) {

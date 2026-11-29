@@ -166,4 +166,10 @@ M1 añade `/smartretail/estimacion` y su API de referencia transversal. ENAHO 20
 
 M3 añade `/smartretail/catalogacion` con ocho categorías visuales delimitadas, MobileNetV2 parcial seleccionado en validación, TorchScript verificado en CPU y revisión manual. La prueba oficial ya era conocida; no se afirma validez externa peruana. Se aisló la pareja Torch/torchvision de entrenamiento y se preservó el clasificador histórico. Ver [M3](smartretail/catalogacion.md) para taxonomía, matriz y limitaciones.
 
-**Punto de parada actual:** revisar M3 antes de abrir la Fase 6. No se inició integración general, no se rediseñó el dashboard y no se retiraron módulos históricos.
+**Punto de control:** M3 aprobado y cerrado localmente en `324fbde` antes de los cambios de integración.
+
+## 13. Fase 6: integración de SmartRetail Perú
+
+La ruta `/` sirve el inicio de SmartRetail Perú; `/smartretail` redirige allí. El menú da acceso a los cinco módulos, cuyos contratos se conservan. El dashboard histórico se consulta en `/commerceai`. La [documentación de integración](smartretail/integracion.md) registra rutas, verificaciones de disponibilidad, indicadores, ejecución y regresiones.
+
+**Punto de parada:** cambios de integración pendientes de revisión. La validación de instalación, los manuales finales y el informe académico quedan para fases posteriores.

@@ -48,7 +48,12 @@ test("consulta ambos boletines y muestra citas ancladas a páginas reales", asyn
     await expect(page.getByRole("link", { name: `Página PDF ${pageNumber}` })).toHaveAttribute("href", `${body.documento.url}#page=${pageNumber}`);
   }
   await expect(page.getByText("(folio impreso 3)")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Comparación de técnicas" }).locator("tbody tr")).toHaveCount(3);
+  const dialog = page.getByRole("dialog", { name: "Técnica y evaluación" });
+  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: "Técnica y evaluación" }).click();
+  await expect(dialog.getByRole("region", { name: "Comparación de técnicas" }).locator("tbody tr")).toHaveCount(3);
+  await dialog.getByRole("button", { name: "Cerrar" }).click();
+  await expect(page.getByText("(folio impreso 3)")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   expect((await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa"]).analyze()).violations).toEqual([]);
 });

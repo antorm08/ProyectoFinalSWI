@@ -1,15 +1,15 @@
-import { lazy, Suspense } from "react";
+import { lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import { LoadingState } from "./components/common";
 import Layout from "./components/Layout";
-import Dashboard from "./pages/Dashboard";
-import Delay from "./pages/Delay";
-import Demand from "./pages/Demand";
-import Products from "./pages/Products";
-import Sellers from "./pages/Sellers";
-import Reviews from "./pages/Reviews";
-import PeruMontos from "./pages/PeruMontos";
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Delay = lazy(() => import("./pages/Delay"));
+const Demand = lazy(() => import("./pages/Demand"));
+const Products = lazy(() => import("./pages/Products"));
+const Sellers = lazy(() => import("./pages/Sellers"));
+const Reviews = lazy(() => import("./pages/Reviews"));
+const PeruMontos = lazy(() => import("./pages/PeruMontos"));
 
+const Home = lazy(() => import("./pages/smartretail/Home"));
 const Market = lazy(() => import("./pages/smartretail/Market"));
 const Documents = lazy(() => import("./pages/smartretail/Documents"));
 const SalesReference = lazy(() => import("./pages/smartretail/SalesReference"));
@@ -19,20 +19,23 @@ const FreshProducts = lazy(() => import("./pages/smartretail/FreshProducts"));
 export default function App() {
   return (
     <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<Dashboard />} />
+      <Route element={<Layout historical />}>
+        <Route path="commerceai" element={<Dashboard />} />
         <Route path="retrasos" element={<Delay />} />
         <Route path="peru/montos" element={<PeruMontos />} />
         <Route path="demanda" element={<Demand />} />
         <Route path="productos" element={<Products />} />
         <Route path="vendedores" element={<Sellers />} />
         <Route path="resenas" element={<Reviews />} />
-        <Route path="smartretail" element={<Navigate to="/smartretail/mercado" replace />} />
-        <Route path="smartretail/mercado" element={<Suspense fallback={<LoadingState />}><Market /></Suspense>} />
-        <Route path="smartretail/documentos" element={<Suspense fallback={<LoadingState />}><Documents /></Suspense>} />
-        <Route path="smartretail/estimacion" element={<Suspense fallback={<LoadingState />}><SalesReference /></Suspense>} />
-        <Route path="smartretail/perfiles" element={<Suspense fallback={<LoadingState />}><Profiles /></Suspense>} />
-        <Route path="smartretail/catalogacion" element={<Suspense fallback={<LoadingState />}><FreshProducts /></Suspense>} />
+      </Route>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="smartretail" element={<Navigate to="/" replace />} />
+        <Route path="smartretail/mercado" element={<Market />} />
+        <Route path="smartretail/documentos" element={<Documents />} />
+        <Route path="smartretail/estimacion" element={<SalesReference />} />
+        <Route path="smartretail/perfiles" element={<Profiles />} />
+        <Route path="smartretail/catalogacion" element={<FreshProducts />} />
       </Route>
     </Routes>
   );
