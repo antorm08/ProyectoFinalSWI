@@ -172,4 +172,4 @@ M3 añade `/smartretail/catalogacion` con ocho categorías visuales delimitadas,
 
 La ruta `/` sirve el inicio de SmartRetail Perú; `/smartretail` redirige allí. El menú da acceso a los cinco módulos, cuyos contratos se conservan. El dashboard histórico se consulta en `/commerceai`. La [documentación de integración](smartretail/integracion.md) registra rutas, verificaciones de disponibilidad, indicadores, ejecución y regresiones.
 
-**Punto de parada:** cambios de integración pendientes de revisión. La validación de instalación, los manuales finales y el informe académico quedan para fases posteriores.
+**Punto de parada:** integración incorporada a `main` local en `d4648ac`. La validación de instalación, los manuales finales y el informe académico quedan para fases posteriores.
