@@ -1,0 +1,15 @@
+{
+  "version": "documentos-v1",
+  "modo": "diagnostico_retrospectivo",
+  "algoritmos": ["lead_k", "textrank", "textrank_mmr"],
+  "presupuestos": [2, 3],
+  "casos": [
+    ["inei-servicios-2026-09", "panorama"],
+    ["inei-servicios-2026-09", "ramas"],
+    ["produce-boletin-2026-01", "coyuntura"],
+    ["produce-boletin-2026-01", "factoring"]
+  ],
+  "seleccion": "Exigir fidelidad literal, tokens numéricos, página y orden en todos los casos. Entre métodos elegibles, menor coseno medio entre pares (proxy); empate: Lead-k, TextRank, TextRank+MMR. No usar este criterio como evidencia de cobertura semántica.",
+  "evaluacion_humana": "pendiente",
+  "rouge": null
+}

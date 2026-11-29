@@ -1,0 +1,24 @@
+{
+  "inei-servicios-2026-09": {
+    "titulo": "Boletín del Sector Servicios N.º 9 – Setiembre 2026",
+    "fecha_publicacion": "2026-09-18",
+    "periodo_referencia": "Julio de 2026",
+    "publicacion_url": "https://www.gob.pe/institucion/inei/informes-publicaciones/8624700-boletin-del-sector-servicios-n-9-setiembre-2026",
+    "folios": {"1": null, "2": 2, "3": 3},
+    "secciones": [
+      {"id": "panorama", "titulo": "Panorama y evolución del comercio", "bloques": [[1, [46], "El Instituto"], [1, [47], "En julio"], [1, [1], "El sector comercio"], [3, [1], "El comercio automotriz"], [3, [4], "En términos desestacionalizados"]]},
+      {"id": "ramas", "titulo": "Comercio mayorista y minorista", "bloques": [[2, [1], "El comercio al por mayor"], [2, [2], "El comercio al por menor"]]}
+    ]
+  },
+  "produce-boletin-2026-01": {
+    "titulo": "Boletín Estadístico de Comercio Interno – Enero 2026",
+    "fecha_publicacion": "2026-04-08",
+    "periodo_referencia": "Enero de 2026; comparaciones históricas 2021–2025 en factoring",
+    "publicacion_url": "https://www.producempresarial.pe/enero-2026-boletin-estadistico-de-comercio-interno-2/",
+    "folios": {"4": 3, "5": 4, "17": 16, "18": 17},
+    "secciones": [
+      {"id": "coyuntura", "titulo": "Ventas, producción y supermercados", "bloques": [[4, [0,1,2,3,4,5], "En enero de 2026"], [5, [2,3,4,5,6,7,8,9], "En enero de 2026"], [5, [18,19,20,21,22], "En enero de 2026"], [5, [25,26,27,28,29], "Entre los principales"]]},
+      {"id": "factoring", "titulo": "Factoring en el comercio interno", "bloques": [[17, [1,2,3,4,5,6,7,8,9,10,11,12,13,14], "Uno de los principales"], [17, [15,16,17,18,19,20,21,22,23,24,25,26,27,28,29], "En los últimos cinco años"], [17, [42,43,44,45,46,47,48], "A nivel empresarial"], [17, [49,50,51,52,53], "En enero de 2026"], [18, [8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25], "Según estrato empresarial"], [18, [26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42], "Por actividad económica"]]}
+    ]
+  }
+}

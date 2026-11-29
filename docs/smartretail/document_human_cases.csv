@@ -1,0 +1,5 @@
+conjunto,documento_id,seccion,paginas_pdf,presupuestos,estado
+diagnostico,inei-servicios-2026-09,panorama,1|3,2|3,pendiente
+diagnostico,inei-servicios-2026-09,ramas,2,2|3,pendiente
+diagnostico,produce-boletin-2026-01,coyuntura,4|5,2|3,pendiente
+diagnostico,produce-boletin-2026-01,factoring,17|18,2|3,pendiente

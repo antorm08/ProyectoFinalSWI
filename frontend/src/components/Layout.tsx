@@ -12,6 +12,7 @@ const links: { to: string; label: string; icon: IconName }[] = [
   { to: "/vendedores", label: "Segmentación de vendedores", icon: "users" },
   { to: "/resenas", label: "Resumen de reseñas", icon: "text" },
   { to: "/smartretail/mercado", label: "Mercado · SmartRetail Perú", icon: "chart" },
+  { to: "/smartretail/documentos", label: "Documentos · SmartRetail Perú", icon: "text" },
 ];
 
 function Navigation({ onNavigate }: { onNavigate?: () => void }) {
@@ -53,7 +54,7 @@ export default function Layout() {
     };
   }, [open]);
   useEffect(() => {
-    document.title = smartretail ? "Pronóstico del mercado peruano · SmartRetail Perú"
+    document.title = smartretail ? (pathname.startsWith("/smartretail/documentos") ? "Resumen de documentos comerciales · SmartRetail Perú" : "Pronóstico del mercado peruano · SmartRetail Perú")
       : `${links.find((link) => link.to === pathname)?.label ?? "CommerceAI"} · CommerceAI`;
   }, [pathname, smartretail]);
   return <div className="min-h-screen">

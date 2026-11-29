@@ -1,0 +1,2 @@
+# Exclusivo de preparación offline; no se instala en el servidor FastAPI.
+PyMuPDF==1.28.2

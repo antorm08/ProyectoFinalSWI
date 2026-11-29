@@ -1,6 +1,6 @@
 # Plan técnico de rework — SmartRetail Perú
 
-**Fases 0–1 · Preparación y M2** · 29 de noviembre de 2026
+**Fases 0–2 · Preparación, M2 y M5** · 29 de noviembre de 2026
 
 **Rama:** `rework/smartretail-peru` · **Referencia funcional:** `main` en `8494c5479f65c47ba83317c8f630bd74a6e7d624`
 
@@ -14,7 +14,7 @@ El `git status` inicial mostró solo `?? docs/contexto_tecnico_reformulacion.md`
 |---|---|---|
 | 0 | Referencia Git, fuentes, contratos y evaluación | Preparación y verificación de fuentes; sin cambios de ejecución. |
 | 1 | M2 · Pronóstico del mercado | Implementado, evaluado retrospectivamente, integrado y verificado para demo local. [Pruebas y evidencia de M2](smartretail/mercado.md). Sin validación prospectiva. |
-| 2 | M5 · Documentos comerciales | Propuesto; el servicio histórico de texto se probó con extractos, pero no hay corpus integrado. |
+| 2 | M5 · Documentos comerciales | Integrado: texto libre y dos boletines verificados. [Documentación y evaluación](smartretail/documentos.md). Validación humana pendiente. |
 | 3 | M1 · Estimación comercial | Propuesto; solo piloto de viabilidad previo. |
 | 4 | M4 · Perfilamiento | Propuesto; solo piloto de viabilidad previo. |
 | 5 | M3 · Frescos por foto | Propuesto; solo piloto de viabilidad previo, sin prueba local peruana. |
@@ -143,3 +143,9 @@ Los IDs gruesos del corpus visual serán `0` Manzana, `7` Melón, `9` Naranja, `
 Se integró únicamente M2: `/smartretail/mercado` y `/api/smartretail/v1/mercado/{indicadores,historico,pronostico}`. Los dos indicadores responden con sus propias unidades y horizontes 1–3. Se instalaron snapshots locales verificables con Holt-Winters en PRODUCE y el ingenuo estacional en BCRP. La [documentación de M2](smartretail/mercado.md) conserva el protocolo fijado, métricas comparables, fallos, huellas, instrucciones y límites. La revisión temporal con nuevos datos sigue pendiente; esta falta de prueba no se oculta en UI o API.
 
 **Punto de parada:** revisar M2 antes de abrir la Fase 2 (M5). No se inició el corpus ni se modificaron módulos M1, M3, M4 o M5; el perfil principal sigue siendo CommerceAI.
+
+## 9. Cierre de Fase 2 y siguiente revisión
+
+Tras la aprobación de M2, se registraron localmente las Fases 0 y 1 y se integró M5. `/smartretail/documentos` y `/api/smartretail/v1/documentos` sirven texto libre y extractos curados de INEI y PRODUCE. El diagnóstico léxico favoreció Lead-k; las tres técnicas están disponibles y TextRank + MMR es el predeterminado provisional por diseño, sin declarar superioridad semántica ni validación independiente. Repo sin datos originales ni corpus. Ver [M5](smartretail/documentos.md) para reproducibilidad, límites y rúbrica humana.
+
+**Punto de parada actual:** revisar M5 antes de iniciar la Fase 3 (M1). M1, M3, M4 e integración general conservan su orden y no se iniciaron.
