@@ -76,6 +76,8 @@ entrenados si faltan sus artefactos. TextRank no necesita entrenamiento.
 
 La [evaluación de los módulos para PERÚ COMPRAS](docs/adaptacion_peru_compras.md) es un experimento independiente; no sustituye los datos ni los modelos de esta aplicación.
 
+La [hoja de ruta de CommerceAI Perú](docs/plan_adaptacion_commerceai_peru.md) define las responsabilidades, contratos y criterios de aceptación para adaptar los cinco módulos. El reparto al final de este README describe la versión internacional.
+
 Con Docker: `docker compose up --build` → frontend en http://localhost:8080, API en http://localhost:8000/docs.
 
 ## Reparto sugerido (4–5 integrantes)

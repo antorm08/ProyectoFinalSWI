@@ -1,33 +1,121 @@
-# Informe técnico – CommerceAI
+# Informe técnico de desarrollo: CommerceAI
 
-> Las cifras identificadas como históricas no describen el artefacto instalado. El estado de la demo,
-> las huellas y la reproducción de cada módulo están en [la auditoría de activación](auditoria_final_modulos.md).
+**Curso:** Software Inteligente · **Versión:** avance documentado al 24 de noviembre de 2026.
+
+CommerceAI es un prototipo web para analizar operaciones de comercio electrónico. Su objetivo es apoyar decisiones
+de logística, catálogo y atención al cliente sin exigir que el usuario ejecute scripts o entrene modelos desde la
+interfaz. Este informe cubre las cuatro secciones solicitadas en el
+[enunciado del trabajo final](../Enunciado%20Trabajo%20Final.pdf). Los resultados del experimento histórico se
+distinguen de los obtenidos con los artefactos de la demo, registrados en la
+[auditoría de activación](auditoria_final_modulos.md#activación-en-featurecompletar-modulos-ia).
 
 ## 1. Descripción de funcionalidades de la aplicación
-- Panel general
-- Estimación del tiempo de entrega
-- Pronóstico de demanda
-- Clasificación de productos por imagen
-- Segmentación de vendedores
-- Resumen de reseñas
+
+El **panel general** (`/`) muestra 30 días de histórico y 14 de pronóstico de pedidos, enlaza las cinco herramientas
+y permite consultar cuáles de los archivos de datos y modelos detecta el sistema. La presencia de un archivo no
+demuestra por sí sola que un modelo cargue o que sus predicciones sean precisas.
+
+| Requisito del enunciado | Funcionalidad y problema atendido | Entrada y resultado visible |
+|---|---|---|
+| Predicción de un problema real | **Tiempo de entrega** (`/retrasos`): anticipar cuánto podría tardar un pedido. | Datos del pedido, origen, destino y fecha o contexto de compra → duración en días y, si se ingresa una fecha, fecha aproximada de llegada. |
+| Predicción con series temporales | **Pronóstico de demanda** (`/demanda`): estimar el volumen diario para planificar personal y capacidad logística. | Horizonte de 7 a 90 días en la interfaz y nivel de banda → histórico, valores pronosticados en gráfico y tabla, y banda diaria si hay modelo entrenado. |
+| Clasificación de imágenes | **Clasificación visual** (`/productos`): sugerir una categoría para una prenda o accesorio de catálogo. | Foto del producto o imagen de ejemplo → categoría propuesta, tres opciones con sus puntuaciones y aviso de baja confianza cuando corresponde. |
+| Clustering | **Segmentación de vendedores** (`/vendedores`): detectar perfiles con diferencias comerciales y logísticas. | Indicadores históricos de vendedores de Olist → tres perfiles con tamaño y métricas promedio, más gráfico y tabla de vendedores. |
+| Resumen de un texto extenso | **Resumen de reseñas** (`/resenas`): condensar texto pegado o identificar opiniones recurrentes en muchos comentarios. | Texto libre o selección por vendedor, categoría o toda la plataforma → frases representativas y temas; con Olist también se muestran indicadores, reclamos, elogios y un resumen ejecutivo. |
+
+Por ejemplo, un responsable de operaciones puede consultar la demanda histórica proyectada, revisar el segmento
+con mayor retraso y contrastar sus observaciones con las reseñas. Son consultas independientes: el sistema no
+encadena automáticamente los modelos ni atribuye una causa a las coincidencias entre ellos.
 
 ## 2. Arquitectura del software inteligente
-### 2.1 Visión general (diagrama de capas)
+
+### 2.1 Visión general
+
+```text
+Navegador: React + TypeScript
+    |  HTTP: parámetros o JSON; multipart para imágenes
+    v
+FastAPI: rutas /api/* y validación de entradas
+    |
+    v
+Servicios Python: ETA | demanda | imágenes | vendedores | resumen
+    |                              |
+    v                              v
+CSV de Olist (cuando aplica)      Artefactos locales de modelos entrenados
+                                   ^
+                                   |
+                         ml/: preparación, entrenamiento y evaluación
+                         sobre Olist o Fashion-MNIST
+```
+
+El entrenamiento se realiza fuera de las solicitudes. Al consultar una pantalla, el frontend envía la entrada
+a la API, el servicio carga los datos o el artefacto requerido y devuelve el resultado en JSON. El navegador
+presenta la respuesta; no ejecuta el modelo. TextRank calcula el resumen al recibir el texto y no depende
+de un archivo de pesos.
+
 ### 2.2 Frontend (React + TypeScript)
+
+[`frontend/src/`](../frontend/src/) contiene el panel y una pantalla por módulo. React Router gestiona la
+navegación; los formularios y el cliente HTTP en [`api/client.ts`](../frontend/src/api/client.ts) reciben las
+entradas y conectan las vistas con FastAPI. Recharts representa el pronóstico y la dispersión de vendedores;
+Tailwind CSS se usa para la presentación adaptable a escritorio, tableta y móvil. Vite sirve la aplicación en
+desarrollo y compila el frontend para su despliegue.
+
 ### 2.3 Backend / API (FastAPI)
+
+[`backend/app/main.py`](../backend/app/main.py) registra las rutas HTTP. Los contratos de entrada y salida
+se definen con Pydantic para los endpoints que los declaran en [`schemas.py`](../backend/app/schemas.py);
+[`services/`](../backend/app/services/) concentra la preparación de entradas, inferencia y armado de resultados.
+[`db/olist.py`](../backend/app/db/olist.py) carga los CSV con pandas y conserva los datos en caché por proceso.
+La versión actual no necesita una base de datos relacional. La documentación interactiva de la API
+está disponible en `http://localhost:8000/docs` cuando el backend está en ejecución.
+
+| Componente | Endpoint principal | Datos o artefactos que usa al atender la consulta |
+|---|---|---|
+| Panel | `GET /api/health`, `GET /api/demand/forecast` | Estado de archivos y salida del servicio de demanda. |
+| Tiempo de entrega | `POST /api/delay/predict-duration` | Datos del formulario y `delivery_regression_experimental.joblib`. |
+| Demanda | `GET /api/demand/forecast` | `demand_model.joblib`; sin él, estimación provisional identificada como tal. |
+| Imágenes | `POST /api/products/classify` | Imagen recibida y `product_cnn.pt`. |
+| Vendedores | `GET /api/sellers/clusters`, `POST /api/sellers/assign` | `seller_clusters.csv` para consultar segmentos y `seller_kmeans.joblib` para asignar métricas vía API. |
+| Reseñas | `POST /api/reviews/summarize`, consultas `GET /api/reviews/*` | Texto ingresado o CSV de Olist, según el modo. |
+
+El sistema puede ejecutarse en local o mediante [`docker-compose.yml`](../docker-compose.yml), que separa
+frontend y API y monta datos y artefactos en modo de solo lectura. Los datasets y los artefactos entrenados
+no se versionan en Git; el código por sí solo no reproduce todas las pantallas con resultados entrenados.
+La [guía de activación](auditoria_final_modulos.md#preparar-otra-instalación) documenta cómo prepararlos.
+
 ### 2.4 Componentes de IA
+
 #### 2.4.1 Tiempo de entrega
 
-El modelo servido es un `HistGradientBoostingRegressor` sobre datos de Olist. No usa el plazo prometido por
-el operador. MAE 4,60 días en desarrollo; en agosto retrospectivo, MAE 3,31 y RMSE 4,33 días.
-La [evaluación de ETA](evaluacion_tiempo_entrega.md) documenta el sesgo en entregas largas. El clasificador
-de riesgo es un endpoint histórico separado y no alimenta el formulario.
+**Problema y datos.** Estimar los días transcurridos desde la compra hasta la entrega. De 99.441 pedidos de
+Olist se obtuvieron 96.470 pedidos entregados elegibles con fechas válidas. Se construyó una fila por pedido
+y se hizo la separación temporal por fecha de compra, teniendo en cuenta cuándo estaba disponible la fecha
+real de entrega. El conjunto describe pedidos entregados: no permite estimar si un pedido será cancelado o
+no llegará.
+
+**Método.** El `HistGradientBoostingRegressor` de scikit-learn combina árboles para predecir una duración
+continua. Usa precio, flete, peso, cantidad de artículos, mes y día de la semana, estado brasileño de origen
+y de destino y un indicador de si ambos coinciden. El preprocesamiento codifica las variables categóricas
+y trata el peso cero como faltante. El plazo prometido, las reseñas y el resultado final no son entradas
+del modelo.
+
+**Evaluación.** MAE de 4,60 días en desarrollo; en la revisión retrospectiva de agosto de 2018, MAE de 3,31
+y RMSE de 4,33 días. En esa cohorte el MAE fue menor que el de predecir la mediana histórica (4,59 días),
+pero el modelo subestimó las entregas largas y no se ha evaluado en una muestra externa nueva. El MAE
+es un error medio, no un margen de error por pedido.
+
+**Integración.** Con fecha de compra, el servicio devuelve la duración y una fecha aproximada de llegada;
+sin ella, solicita mes y día de la semana y solo devuelve la duración. Si falta el artefacto aprobado o
+no se puede cargar, responde `503` sin inventar una estimación. El endpoint histórico de clasificación de
+riesgo de retraso es independiente y no alimenta el formulario. Véanse la
+[evaluación](evaluacion_tiempo_entrega.md) y la [evidencia de integración](integracion_tiempo_entrega.md).
 
 #### 2.4.2 Series temporales – serie diaria, SARIMAX, validación (MAE, MASE, cobertura)
 
 **Problema.** Un operador logístico necesita saber cuántos pedidos entrarán cada día de las próximas semanas para
-dimensionar almacén, personal de preparación y contratación de transporte. Un número suelto no sirve para eso: hace
-conviene mostrar la incertidumbre diaria, sin interpretar la banda como una garantía.
+dimensionar almacén, personal de preparación y contratación de transporte. Para esa decisión conviene mostrar
+la incertidumbre diaria junto con el pronóstico, sin interpretar la banda como una garantía.
 
 **Datos.** Serie diaria de **pedidos creados** a partir de `order_purchase_timestamp` de Olist, de cualquier estado.
 Filtrar por entregados introduciría sesgo de supervivencia: un pedido cancelado también fue demanda.
@@ -55,7 +143,7 @@ decide entre ellas. **El AIC elige mal**: su ganador pronostica peor que el base
 ajuste dentro de la muestra y no capacidad de pronóstico.
 
 **Validación** (`ml/evaluate_demand.py`): ocho orígenes móviles con ventana expansiva, horizonte de 28 días y paso de
-14 (224 días evaluados), más un tramo reservado de 28 días que se mira una sola vez. El baseline obligatorio es
+14 (224 predicciones con fechas solapadas), más un tramo reservado de 28 días reutilizado en la activación. La referencia es
 **repetir la última semana**, que es exactamente lo que hace la aplicación sin modelo entrenado. La métrica principal
 es el **MAE relativo** a ese baseline: vale 1 para él, y por debajo de 1 el modelo aporta.
 
@@ -65,7 +153,7 @@ es el **MAE relativo** a ese baseline: vale 1 para él, y por debajo de 1 el mod
 |---|---:|---:|---:|---:|
 | *Repetir la última semana (baseline)* | 48,67 | 1,476 | 1,000 | 0 |
 | **Media por día de la semana** | **40,98** | **1,243** | **0,842** | **6** |
-| **SARIMA(2,1,2)(1,1,1)[7] + calendario** (activo) | 42,68 | 1,294 | 0,866 | 5 |
+| **SARIMAX(2,1,2)(1,1,1)[7] con calendario** | 42,68 | 1,294 | 0,866 | 5 |
 | SARIMA(1,1,1)(1,0,1)[7] | 46,75 | 1,420 | 0,954 | 4 |
 | Holt-Winters aditivo | 50,31 | 1,526 | 1,039 | 2 |
 
@@ -90,13 +178,14 @@ del baseline, con cobertura de 82,14 % para el 80 % nominal. Es el mismo corte, 
 generalización. Véanse [las métricas del bundle](demanda_metricas.json).
 
 **Integración en la aplicación.** `GET /api/demand/forecast?horizonte=&historico=&nivel=` devuelve el histórico
-reciente y el pronóstico; cada punto futuro lleva `inferior` y `superior`, y la respuesta incluye el modelo, el ancla
+reciente y el pronóstico; con modelo entrenado cada punto futuro lleva `inferior` y `superior`, y la respuesta incluye el modelo, el ancla
 temporal, la ventana de entrenamiento y las métricas medidas. El horizonte está acotado a **90 días** porque la
-ventana cubre 84 semanas y ningún ciclo anual completo. El artefacto no serializa el objeto de statsmodels: guarda los
-parámetros y la especificación, y el servicio reconstruye el modelo con `SARIMAX(...).smooth(params)`, 28,6 KB que
-sobreviven a una actualización de la librería. El entrenamiento comprueba que el artefacto recargado reproduce su
-propio pronóstico antes de activarlo (desvío 0,00e+00). Si el artefacto falta o es incompatible, la API **no devuelve
-un 500**: cae a repetir la última semana y lo declara en pantalla.
+ventana útil tiene unas 84 semanas, insuficientes para estudiar de forma sólida un patrón anual. El artefacto guarda
+la especificación y los parámetros, y el servicio reconstruye el modelo con `SARIMAX(...).smooth(params)` sin
+volver a ajustarlo. Si falta un artefacto compatible, usa la última semana de Olist como referencia provisional;
+si tampoco dispone del histórico, la demo identifica la serie sintética como tal. Tanto SARIMAX como el modo
+provisional sobre Olist parten del **18 de agosto de 2018**, no de la fecha actual. La banda es diaria: sumar sus
+extremos no da un intervalo validado del total.
 
 **Limitaciones.** Una regla trivial —la media por día de la semana— pronostica mejor que cualquier SARIMA probado
 (0,842 frente a 0,866); no se ha desplegado porque no produce intervalos reconstruibles por el servicio, y darle una
@@ -159,12 +248,12 @@ la matriz de confusión muestra que los errores se concentran entre prendas de t
 difiere (camiseta → camisa: 100 casos; camisa → camiseta: 87; camisa → abrigo: 72). Entre los errores con más confianza
 aparecen además etiquetas dudosas del propio dataset.
 
-![Matriz de confusión en test](resultados_clasificacion_productos/matriz_confusion.png)
+![Matriz de confusión del experimento histórico en test](resultados_clasificacion_productos/matriz_confusion.png)
 
-**Confianza y aviso de revisión.** La probabilidad máxima no está calibrada, pero ordena bien los casos dudosos (confianza
-media 0,949 en aciertos frente a 0,688 en errores). Con un umbral de **0,7, elegido en validación**, el 90 % de las
-predicciones se muestran sin aviso con un 97 % de acierto, y el resto se marca para revisión manual; así se señalan casi dos
-tercios de los errores.
+**Confianza y aviso de revisión.** La puntuación máxima de softmax no es una probabilidad de acierto calibrada.
+La aplicación muestra una advertencia cuando esa puntuación es inferior a **0,70**. En la evaluación histórica,
+el 90 % de las predicciones se habría mostrado sin aviso, con un 97 % de acierto en ese subconjunto. Esos porcentajes
+no se atribuyen al artefacto actual ni se extrapolan a fotos de catálogo.
 
 **Integración en la aplicación.** El endpoint `POST /api/products/classify` recibe la imagen (multipart, campo `imagen`,
 hasta 5 MB) y devuelve la categoría, la confianza, las tres categorías más probables y el indicador `baja_confianza`.
@@ -177,7 +266,8 @@ Antes de clasificar, `product_service.preprocess` adapta cualquier foto al forma
 Los archivos que no son imágenes o están dañados se rechazan (400), igual que los que superan el tamaño (413). Si no se
 distingue ninguna prenda (imagen lisa), la API responde 422 en lugar de inventar una categoría.
 
-**Robustez.** El recorte fue decisivo. Con 2 000 imágenes de test simuladas como fotos (`ml/evaluate_products.py`):
+**Robustez (experimento histórico).** El recorte mejoró la clasificación cuando la prenda ocupaba una parte
+pequeña del encuadre. Se usaron 2 000 imágenes de test transformadas para simular fotos (`ml/evaluate_products.py`):
 
 | Escenario | Sin recorte | Con recorte |
 |---|---:|---:|
@@ -195,10 +285,29 @@ accesibilidad.
 
 #### 2.4.4 Clustering – métricas por vendedor, K-Means y Silhouette
 
-Se agregaron pedidos elegibles de Olist a nivel vendedor, con un mínimo de cinco pedidos: 1.766 vendedores.
-K-Means eligió k=3 por el mejor Silhouette de k=2–8 (0,3053); el k=4 histórico obtuvo 0,2515. Los perfiles
-son alto volumen (627), estables (837) y logística problemática (302). La [evaluación de activación](activacion_vendedores_metricas.json)
-incluye perfiles, barrido completo y huellas del modelo y la tabla; no son segmentos validados externamente.
+**Problema y datos.** Un marketplace puede usar perfiles históricos para identificar vendedores que podrían
+necesitar soporte logístico. Se agruparon los artículos de pedidos elegibles por par vendedor–pedido antes
+de calcular los indicadores. Esto evita contar varias unidades del mismo pedido como varias experiencias
+de entrega. Se exigieron al menos cinco pedidos elegibles por vendedor; quedaron **1.766** vendedores.
+
+**Método.** K-Means agrupa sin etiquetas previas usando cinco variables: número de pedidos, facturación
+de artículos, calificación promedio, proporción de entregas tardías y duración promedio de entrega.
+Se aplica `log1p` a volumen y facturación para reducir el peso de los valores extremos, y `StandardScaler`
+a las cinco variables antes de agrupar. Se compararon valores de k de 2 a 8: **k = 3** obtuvo el mayor
+Silhouette (**0,3053**), frente a **0,2515** con los cuatro grupos del enfoque anterior.
+
+| Perfil descriptivo | Vendedores | Rasgo observado |
+|---|---:|---|
+| Alto volumen | 627 | Mayor volumen medio: 127,27 pedidos. |
+| Estables | 837 | Menor tasa media de tardanza (2,53 %) y mayor calificación media (4,38/5). |
+| Mayor retraso (etiquetado «Logística problemática» en la aplicación) | 302 | Tasa media de tardanza de 18,24 % y duración media de entrega de 17,37 días. |
+
+**Integración y límites.** El entrenamiento exporta el modelo y la tabla de vendedores como un par. La
+interfaz muestra estadísticas de los grupos completos; el gráfico y la tabla detallada se limitan a los
+300 vendedores con mayor facturación. La asignación por métricas se ofrece solo en la API. El Silhouette
+indica una separación moderada; las etiquetas describen promedios, no clases verificadas ni causas.
+En pedidos con varios vendedores, una reseña puede asociarse a más de uno y no sirve para atribuir
+responsabilidad individual. Véanse los [perfiles y huellas de los artefactos](activacion_vendedores_metricas.json).
 
 #### 2.4.5 Resumen de texto – TextRank, ejemplos de resúmenes
 
@@ -280,9 +389,13 @@ ejemplos en `docs/evaluacion_resumen.md`, §4.
 | `GET /api/reviews/overview` | Lo mismo para toda la plataforma |
 | `GET /api/reviews/options` | Vendedores y categorías con más reseñas, para los selectores |
 
-Todos aceptan `n_oraciones` (1–15 frases por sección). Las reseñas se preparan una vez por proceso (~2 s) y después cada
+Los cuatro endpoints que generan resúmenes aceptan `n_oraciones` (1–15 frases por sección).
+Las reseñas se preparan una vez por proceso (~2 s) y después cada
 consulta de vendedor o categoría tarda menos de 0,5 s. Sin los CSV de Olist, el resumen de texto pegado sigue funcionando
 y los demás endpoints responden 404 con un mensaje claro.
+En la auditoría se probó el modo manual con un texto de 7.040 caracteres y se obtuvieron las cinco
+oraciones solicitadas en el orden del original. Este flujo cumple el requisito de resumir un texto
+extenso aun sin usar las reseñas de Olist.
 
 **Limitaciones.** Las frases se citan en portugués, el idioma original. El léxico de temas no entiende ironía ni
 negaciones complejas (por eso se valida con datos de pedidos y se publica una muestra para revisión manual). Las reseñas
@@ -293,7 +406,14 @@ por grupo, API y datos reales de Olist) y pruebas E2E con Playwright de la pági
 pantalla, con auditoría de accesibilidad.
 ### 2.5 Datos (Olist, Fashion-MNIST)
 
-#### Olist – serie diaria de demanda
+#### Olist
+
+El [conjunto público de Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) reúne pedidos reales
+del comercio electrónico brasileño. Se usan seis CSV: pedidos, artículos, reseñas, productos, vendedores
+y clientes. Las fechas y estados alimentan ETA y demanda; los artículos y vendedores permiten agregar
+indicadores; las reseñas y el catálogo permiten analizar texto por ámbito. La
+[validación de Olist](validacion_olist.md) documenta cobertura, cruces y trazabilidad de los archivos.
+La siguiente tabla resume la construcción de la serie utilizada por demanda.
 
 | | |
 |---|---|
@@ -303,7 +423,7 @@ pantalla, con auditoría de accesibilidad.
 | Período del archivo | Compras del 2016-09-04 al 2018-10-17; 774 días, 140 sin registros |
 | Serie construida | Pedidos creados por día calendario, cualquier estado |
 | Ventana utilizada | 2017-01-05 a 2018-08-18: 591 días, 97.687 pedidos, ningún día a cero |
-| Partición | 8 orígenes de desarrollo (224 días) + 28 días reservados; calibración sobre 6 orígenes de 90 días |
+| Partición | 8 orígenes de desarrollo (224 predicciones) + 28 días reservados; calibración sobre 6 orígenes de 90 días |
 
 La ventana se obtiene por regla y no por fechas escritas a mano: se descartan los huecos de cobertura de 2016 y de
 comienzos de 2017, y el descenso final del archivo a partir del 2018-08-19 (§2.4.2).
@@ -324,12 +444,60 @@ comienzos de 2017, y el descenso final del archivo a partir del 2018-08-19 (§2.
 Cada imagen se creó recortando la foto original del producto, escalando su lado mayor a 28 px y centrándola; el
 preprocesado del backend reproduce ese proceso con las fotos que suben los usuarios (§2.4.3).
 
-## 3. Tipo de población que puede usar el software
-- Empresas de e-commerce y marketplaces
-- Operadores logísticos
-- Vendedores (pymes)
-- Instituciones / gobierno (análisis del comercio electrónico regional)
+## 3. Público objetivo
+
+El público principal son los **equipos de operaciones, catálogo y experiencia del cliente de empresas de comercio
+electrónico y marketplaces**. La interfaz permite consultar los módulos sin conocimientos de programación;
+interpretar las métricas y decidir qué acción tomar sigue siendo responsabilidad del usuario.
+
+| Público | Uso previsto | Condición o límite |
+|---|---|---|
+| Marketplaces y comercios electrónicos | Revisar cargas de trabajo, sugerir categorías y priorizar problemas que aparecen en reseñas. | Deben validar los modelos con datos propios antes de aplicarlos a la operación actual. |
+| Operadores logísticos | Evaluar escenarios de capacidad y contrastar tiempos estimados según pedido y trayecto. | ETA no es un compromiso de entrega y el pronóstico de la demo parte de datos de 2018. |
+| Vendedores y pymes | Revisar categorías de prendas y resumir sus propios comentarios pegando texto. | La clasificación cubre diez categorías; el módulo de segmentos describe los vendedores de Olist. |
+| Universidades, centros de investigación y entidades públicas | Usar el prototipo para docencia o análisis exploratorio del caso brasileño. | Los datos no representan todo el comercio electrónico ni sustentan por sí solos decisiones de política pública. |
+
+El prototipo no está dirigido principalmente al comprador final: no hace seguimiento de pedidos en tiempo real
+ni se integra con tiendas o transportistas.
 
 ## 4. Ventajas frente a otros softwares existentes
 
-## 5. Conclusiones y trabajo futuro
+La ventaja de CommerceAI es **reunir tareas distintas en una interfaz y hacer visibles sus límites**,
+no superar a todos los productos especializados. La siguiente comparación es funcional; no se realizó una
+prueba directa de rendimiento, coste o precisión contra productos comerciales.
+
+| Alternativa | Ventaja concreta de CommerceAI en el escenario del proyecto | Qué no sustituye |
+|---|---|---|
+| Hojas de cálculo (p. ej., Excel) para reportes de pedidos | Integra el pronóstico con calendario, la banda diaria y los segmentos sin que el usuario reproduzca los scripts ni combine tablas manualmente en cada consulta. | La flexibilidad de una hoja para resolver consultas puntuales o trabajar con archivos propios. |
+| Paneles de tienda (p. ej., Shopify Analytics) para seguimiento de ventas | En el mismo entorno de demostración, combina predicción de entrega, segmentación de vendedores, sugerencia visual y extracción de citas de reseñas. | La conexión de un panel nativo con ventas, clientes y eventos de una tienda activa. |
+| APIs generalistas de etiquetado visual (p. ej., Cloud Vision) | Propone clases específicas del catálogo de ropa del prototipo y muestra tres opciones con aviso de baja confianza, usando inferencia local sin invocar una API externa. | La cobertura de objetos de propósito general; tampoco se ha probado que su precisión sea mayor sobre fotos comerciales. |
+
+Además, el código versionado y los manifiestos permiten rastrear qué método y artefacto sustentan los resultados.
+El resumen extractivo muestra citas en el idioma original, lo que permite contrastarlas con las reseñas
+en lugar de depender solo de una interpretación generada. Las comparaciones cuantitativas válidas son las
+de cada evaluación: por ejemplo, el resumen mejoró la cobertura temática frente a TextRank clásico
+(73,6 % frente a 60,4 % en 120 grupos), mientras que en demanda la media histórica por día de la semana
+superó a SARIMAX en los ocho orígenes de desarrollo tomados en conjunto. No hay evidencia de superioridad
+general ni de ahorro operativo medido.
+
+## 5. Estado del avance y trabajo futuro
+
+Las cinco capacidades del enunciado están implementadas en la interfaz. La
+[auditoría de activación](auditoria_final_modulos.md#verificación-final) documenta la ejecución de los
+flujos con datos y artefactos de la demo: **178 pruebas de Python y 53 subpruebas**, compilación de
+frontend y **108 pruebas de Playwright** aprobadas. Es evidencia de integración en el entorno auditado,
+no de fiabilidad en producción ni de corrección sobre cualquier entrada.
+
+| Módulo | Evidencia para el informe y la exposición |
+|---|---|
+| Tiempo de entrega | [Predicción con fecha](evidencia_tiempo_entrega/prediccion-con-fecha-escritorio.png) y [evaluación retrospectiva](evaluacion_tiempo_entrega.md). |
+| Demanda | [Gráfico y tabla de la banda](evidencia_demanda/banda-y-tabla-escritorio.png) (captura de referencia) y [métricas del modelo de la demo](demanda_metricas.json). |
+| Imágenes | [Aviso de revisión](evidencia_clasificacion_productos/baja-confianza-escritorio.png) (captura de referencia) y [métricas y hash de la CNN de la demo](clasificacion_productos_metricas.json). |
+| Vendedores | [Perfiles, Silhouette y hashes de los dos artefactos](activacion_vendedores_metricas.json). |
+| Texto | [Resumen de texto pegado](evidencia_resumen_resenas/texto-escritorio.png) y [comparación de métodos](evaluacion_resumen.md). |
+
+Antes de la entrega conviene agregar los datos de portada del equipo, obtener una captura de la
+segmentación con los artefactos verificados y repetir la demo en el equipo de exposición. Para pasar
+del prototipo a un piloto real, las prioridades son evaluar ETA con datos nuevos y entregas largas,
+probar el promedio por día de semana con bandas sobre demanda reciente, evaluar la CNN con fotos reales
+de catálogo, medir la estabilidad de los segmentos en otro período y revisar los resúmenes con usuarios.
