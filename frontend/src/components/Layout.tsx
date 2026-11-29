@@ -15,6 +15,7 @@ const links: { to: string; label: string; icon: IconName }[] = [
   { to: "/smartretail/documentos", label: "Documentos · SmartRetail Perú", icon: "text" },
   { to: "/smartretail/estimacion", label: "Estimación · SmartRetail Perú", icon: "chart" },
   { to: "/smartretail/perfiles", label: "Perfiles · SmartRetail Perú", icon: "users" },
+  { to: "/smartretail/catalogacion", label: "Frescos · SmartRetail Perú", icon: "image" },
 ];
 
 function Navigation({ onNavigate }: { onNavigate?: () => void }) {
@@ -56,7 +57,7 @@ export default function Layout() {
     };
   }, [open]);
   useEffect(() => {
-    const titles: Record<string, string> = { "/smartretail/documentos": "Resumen de documentos comerciales", "/smartretail/estimacion": "Referencia de ventas minoristas", "/smartretail/perfiles": "Perfiles de negocios minoristas" };
+    const titles: Record<string, string> = { "/smartretail/documentos": "Resumen de documentos comerciales", "/smartretail/estimacion": "Referencia de ventas minoristas", "/smartretail/perfiles": "Perfiles de negocios minoristas", "/smartretail/catalogacion": "Categorías de productos frescos" };
     document.title = smartretail ? `${titles[pathname.replace(/\/$/, "")] ?? "Pronóstico del mercado peruano"} · SmartRetail Perú`
       : `${links.find((link) => link.to === pathname)?.label ?? "CommerceAI"} · CommerceAI`;
   }, [pathname, smartretail]);

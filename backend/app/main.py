@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import delay, demand, health, peru_montos, products, reviews, sellers
-from app.api.routes.smartretail import documents, market, profiles, sales
+from app.api.routes.smartretail import documents, fresh, market, profiles, sales
 from app.core.config import CORS_ORIGINS
 
 app = FastAPI(
@@ -26,3 +26,4 @@ app.include_router(market.router, prefix="/api")
 app.include_router(documents.router, prefix="/api")
 app.include_router(sales.router, prefix="/api")
 app.include_router(profiles.router, prefix="/api")
+app.include_router(fresh.router, prefix="/api")

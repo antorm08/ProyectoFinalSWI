@@ -14,6 +14,7 @@ const Market = lazy(() => import("./pages/smartretail/Market"));
 const Documents = lazy(() => import("./pages/smartretail/Documents"));
 const SalesReference = lazy(() => import("./pages/smartretail/SalesReference"));
 const Profiles = lazy(() => import("./pages/smartretail/Profiles"));
+const FreshProducts = lazy(() => import("./pages/smartretail/FreshProducts"));
 
 export default function App() {
   return (
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="smartretail/documentos" element={<Suspense fallback={<LoadingState />}><Documents /></Suspense>} />
         <Route path="smartretail/estimacion" element={<Suspense fallback={<LoadingState />}><SalesReference /></Suspense>} />
         <Route path="smartretail/perfiles" element={<Suspense fallback={<LoadingState />}><Profiles /></Suspense>} />
+        <Route path="smartretail/catalogacion" element={<Suspense fallback={<LoadingState />}><FreshProducts /></Suspense>} />
       </Route>
     </Routes>
   );

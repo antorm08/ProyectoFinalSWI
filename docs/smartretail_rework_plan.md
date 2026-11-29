@@ -1,6 +1,6 @@
 # Plan técnico de rework — SmartRetail Perú
 
-**Fases 0–4 · Preparación, M2, M5, M1 y M4** · 29 de noviembre de 2026
+**Fases 0–5 · Preparación y cinco módulos académicos** · 29 de noviembre de 2026
 
 **Rama:** `rework/smartretail-peru` · **Referencia funcional:** `main` en `8494c5479f65c47ba83317c8f630bd74a6e7d624`
 
@@ -17,7 +17,7 @@ El `git status` inicial mostró solo `?? docs/contexto_tecnico_reformulacion.md`
 | 2 | M5 · Documentos comerciales | Integrado: texto libre y dos boletines verificados. [Documentación y evaluación](smartretail/documentos.md). Validación humana pendiente. |
 | 3 | M1 · Estimación comercial | Integrado como referencia transversal con abstención. [Protocolo y resultados](smartretail/estimacion.md); comparación 2025 retrospectiva. |
 | 4 | M4 · Perfilamiento | Integrado para exploración agregada: dos perfiles ENAHO bajo una representación explícita. [Protocolo, resultados y sensibilidad](smartretail/perfiles.md). |
-| 5 | M3 · Frescos por foto | Propuesto; solo piloto de viabilidad previo, sin prueba local peruana. |
+| 5 | M3 · Frescos por foto | Integrado y evaluado en Grocery Store Dataset; [resultados y entorno CPU](smartretail/catalogacion.md). Generalización peruana no validada. |
 | 6 | Dashboard, navegación y presentación | Pendiente. |
 | 7 | Instalación limpia y validación final | Pendiente. |
 
@@ -160,4 +160,10 @@ M1 añade `/smartretail/estimacion` y su API de referencia transversal. ENAHO 20
 
 `/smartretail/perfiles` sirve agregados verificados de ENAHO 2024 y 2025. El protocolo seleccionó K-Means con dos grupos, dominados por diferencias de antigüedad y continuidad. No se exige venta declarada válida ni el soporte de M1. Aunque el remuestreo base fue estable, peso categórico doble y retirada del lugar alteraron la partición; no se afirman tipos naturales, asignación individual ni estabilidad longitudinal. Ver [M4](smartretail/perfiles.md).
 
-**Punto de parada actual:** revisar M4 antes de abrir Fase 5 (M3). M3 e integración general no se iniciaron.
+**Punto de control:** M4 cerrado en `256cbba` tras su aprobación y verificación.
+
+## 12. Cierre de Fase 5 y siguiente revisión
+
+M3 añade `/smartretail/catalogacion` con ocho categorías visuales delimitadas, MobileNetV2 parcial seleccionado en validación, TorchScript verificado en CPU y revisión manual. La prueba oficial ya era conocida; no se afirma validez externa peruana. Se aisló la pareja Torch/torchvision de entrenamiento y se preservó el clasificador histórico. Ver [M3](smartretail/catalogacion.md) para taxonomía, matriz y limitaciones.
+
+**Punto de parada actual:** revisar M3 antes de abrir la Fase 6. No se inició integración general, no se rediseñó el dashboard y no se retiraron módulos históricos.

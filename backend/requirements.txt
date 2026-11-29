@@ -9,4 +9,6 @@ statsmodels>=0.14
 joblib>=1.4
 pillow>=10.0
 # Clasificación de imágenes (CNN). Instalar la versión CPU:
-#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install torch==2.14.1+cpu --index-url https://download.pytorch.org/whl/cpu
+# torchvision no es necesario al servir; para entrenamiento y pruebas de imágenes
+# usar la pareja fijada en ml/smartretail/requirements-vision-cpu.txt.

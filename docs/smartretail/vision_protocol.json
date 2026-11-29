@@ -1,0 +1,19 @@
+{
+  "version": "frescos-v1",
+  "seed": 2026,
+  "stability_seeds": [17, 71],
+  "size": 160,
+  "batch": 32,
+  "threads": 4,
+  "fine_ids_excluded": [14, 75],
+  "min_class_train": 30,
+  "min_class_val": 5,
+  "deduplication": "SHA de bytes y píxeles RGB orientados, prioridad test > val > train; dHash <=4 es auditoría de candidatos, no prueba de identidad.",
+  "augmentation": "Solo train: vista original más espejo horizontal; val y test sin aumentos.",
+  "frozen": {"epochs": 22, "lr": 0.003},
+  "partial": {"epochs": 8, "lr": 0.0004, "tail_blocks": 2},
+  "logistic": {"C": 1.0, "bins_rgb": 8},
+  "gate": {"min_macro_f1": 0.70, "min_recall": 0.40, "min_improvement_over_color": 0.04, "simplicity_margin": 0.015},
+  "review": {"top_k": 3, "min_val_accuracy_accepted": 0.90, "min_val_coverage": 0.40, "cutoffs": "Puntuaciones observadas en validación; maximizar cobertura y, en empate, mayor corte. No incluir el centinela 0."},
+  "spec": "Selección por F1 macro en validación y recall mínimo por clase; si la mejora de la afinación es menor al margen, conservar cabeza congelada. Si no hay umbral con las metas de validación, exigir revisión siempre. Test previamente consultado: diagnóstico posterior a fijar todo."
+}
