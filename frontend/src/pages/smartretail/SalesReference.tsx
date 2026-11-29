@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { categories, numericFields, salesCatalog, salesEstimate, salesInfo, type SaleResult, type SalesProfile } from "../../api/sales";
-import { ErrorBox, FormField, LoadingState, MetricCard, Notice, PageHeader, StatusBadge } from "../../components/common";
+import { ErrorBox, FormField, LoadingState, Notice, PageHeader, StatusBadge } from "../../components/common";
 import Icon from "../../components/Icon";
 import EvaluationDialog from "../../components/EvaluationDialog";
 import { useApiAction, useApiQuery } from "../../hooks/useApi";
+import SalesQueryResult from "./SalesQueryResult";
 
 const labels = {
   ciiu4: "Actividad principal", departamento: "Departamento", lugar: "Lugar de venta",
@@ -25,7 +26,6 @@ const example = {
   antiguedad_meses: "36", personas_ocupadas: "1", meses_operados_12m: "12",
 };
 const bounds = { antiguedad_meses: [0, 1187], personas_ocupadas: [1, 98], meses_operados_12m: [0, 12] };
-const pen = new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN", maximumFractionDigits: 2 });
 const number = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
 const failures = {
   artefacto_ausente: "El artefacto de estimación no está instalado.",
@@ -41,6 +41,7 @@ export default function SalesReference() {
   const action = useApiAction<SaleResult>();
   const [fields, setFields] = useState<Record<string, string>>({});
   const [scope, setScope] = useState<keyof typeof segments>("comun");
+  const [revision, setRevision] = useState(0);
   const setField = (name: string, value: string) => { setFields(old => ({ ...old, [name]: value })); action.reset(); };
   const loadExample = () => { setFields(example); action.reset(); };
   const submit = (event: FormEvent) => {
@@ -48,6 +49,7 @@ export default function SalesReference() {
     if ([...categories, ...numericFields].some(k => !fields[k])) return;
     const profile = Object.fromEntries([...categories.map(k => [k, fields[k]]),
       ...numericFields.map(k => [k, Number(fields[k])])]) as SalesProfile;
+    setRevision(previous => previous + 1);
     void action.run(signal => salesEstimate(profile, signal));
   };
   const expectedCatalog = catalog.data?.estado === "disponible" ? catalog.data : null;
@@ -174,18 +176,7 @@ export default function SalesReference() {
         </button>
       </div>
     </form>}
-    {action.loading && <LoadingState label="Consultando la referencia ENAHO…" />}
-    <ErrorBox>{action.error}</ErrorBox>
-    <div aria-live="polite">{result && (
-      result.estado === "sin_soporte" ? <Notice title="No hay suficientes datos para comparar tu negocio" tone="warning">
-        <p>No se devuelve una cifra para este perfil.</p>
-        <ul className="list-disc pl-5">{result.evidencia_soporte.motivos.map(m => <li key={m}>{m}</li>)}</ul>
-      </Notice> : <div className="grid gap-3 sm:grid-cols-2">
-        <MetricCard label="Referencia de ventas declaradas" value={pen.format(result.referencia_pen!)}
-          detail={`${result.meta.fuente} · ${result.cohorte} · ${modelData?.etiquetas[result.metodo] ?? result.metodo}`} />
-        <MetricCard label="Soporte del grupo y lugar" value={result.evidencia_soporte.tramo_antecedentes?.replaceAll("_", " ")}
-          detail={`Antecedentes agregados; mínimo ${result.evidencia_soporte.umbral_cruce}, no un intervalo predictivo.`} />
-      </div>
-    )}</div>
+    {expectedCatalog && <SalesQueryResult result={result} loading={action.loading} error={action.error} revision={revision}
+      modelLabel={result ? modelData?.etiquetas[result.metodo] : undefined} />}
   </div>;
 }
