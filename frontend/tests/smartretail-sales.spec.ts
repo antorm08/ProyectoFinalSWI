@@ -160,9 +160,11 @@ test("muestra cero, un importe intermedio y el total incluso al repetir la consu
   }
 });
 
-test("distingue carga y error, y con movimiento reducido muestra el total sin animar", async ({ page }) => {
+test("distingue carga y error, y anima el contador con movimiento reducido", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await observeResult(page);
+  const requests: string[] = [];
+  page.on("request", request => { if (request.url() === url && request.method() === "POST") requests.push(request.url()); });
   let release = () => {};
   const pendingError = new Promise<void>(resolve => { release = resolve; });
   await page.route(url, async route => {
@@ -181,19 +183,48 @@ test("distingue carga y error, y con movimiento reducido muestra el total sin an
   expect((await readTrace(page)).scrolls).toEqual([]);
 
   await page.unroute(url);
+  const before = await readTrace(page);
   const response = page.waitForResponse(r => r.url() === url && r.ok());
   await button.click();
   const otherControl = page.getByLabel("Antigüedad en meses");
-  await otherControl.focus();
   const result = await (await response).json();
   const final = format.format(result.referencia_pen);
   await expect(section.getByTestId("sales-animated-amount")).toHaveText(final);
+  await expect.poll(async () => (await readTrace(page)).visibleFrames
+    .slice(before.visibleFrames.length).at(-1)?.shown).toBe(final);
+  const trace = await readTrace(page);
+  const frames = trace.frames.slice(before.frames.length);
+  expect(frames[0]?.shown).toBe(format.format(0));
+  expect(frames.at(-1)?.shown).toBe(final);
+  expect(frames.every(frame => /\.\d{2}$/.test(frame.shown))).toBeTruthy();
+  const visible = trace.visibleFrames.slice(before.visibleFrames.length);
+  expect(visible[0]?.shown).toBe(format.format(0));
+  const halfway = visible.find(frame => frame.timestamp - visible[0].timestamp >= 500);
+  const middle = Number(halfway?.shown.replace(/[^\d.]/g, ""));
+  expect(middle).toBeGreaterThan(result.referencia_pen * 0.5);
+  expect(middle).toBeLessThan(result.referencia_pen * 0.9);
+  const elapsed = visible.at(-1)!.timestamp - visible[0].timestamp;
+  expect(elapsed).toBeGreaterThanOrEqual(950);
+  expect(elapsed).toBeLessThan(1500);
+  await otherControl.focus();
   await expect(otherControl).toBeFocused();
   await expect(section.getByRole("alert")).toHaveCount(0);
+  const emphasis = await section.getByTestId("sales-animated-amount").evaluate(element => {
+    const style = getComputedStyle(element);
+    const animation = element.getAnimations()[0];
+    return {
+      animationName: style.animationName,
+      animationDuration: style.animationDuration,
+      keyframes: animation?.effect?.getKeyframes().map(frame => Object.keys(frame).filter(key => key !== "composite")),
+    };
+  });
+  expect(emphasis.animationName).toBe("sales-amount-emphasis");
+  expect(emphasis.animationDuration).toBe("0.45s");
+  expect(emphasis.keyframes?.every(properties => properties.includes("color") && !properties.includes("transform"))).toBeTruthy();
   expect(await readTrace(page)).toMatchObject({
-    frames: [{ shown: final, announced: `Referencia mensual de ventas: ${final}` }],
     scrolls: ["instant"],
   });
+  expect(requests).toHaveLength(2);
 });
 
 test("no muestra un formulario con artefacto ausente", async ({ page }) => {

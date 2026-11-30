@@ -38,4 +38,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+
+  @keyframes sales-amount-emphasis {
+    from { color: #bfdbfe; }
+    to { color: #fff; }
+  }
+
+  #sales-query-result .sales-amount-emphasis {
+    animation: sales-amount-emphasis 450ms ease-out both;
+    animation-duration: 450ms !important;
+  }
 }

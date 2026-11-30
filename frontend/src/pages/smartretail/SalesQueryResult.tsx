@@ -12,14 +12,13 @@ const durationMs = 1100;
 const readableRatio = 0.98;
 
 function AnimatedAmount({ amount, entrance }: { amount: number; entrance: RefObject<HTMLDivElement | null> }) {
-  const [displayed, setDisplayed] = useState(() => window.matchMedia(reducedMotion).matches ? amount : 0);
+  const [displayed, setDisplayed] = useState(0);
   const text = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-    const preference = window.matchMedia(reducedMotion);
     const panel = entrance.current;
     const counter = text.current;
-    if (preference.matches || amount === 0 || !panel || !counter) {
+    if (amount === 0 || !panel || !counter) {
       setDisplayed(amount);
       return;
     }
@@ -54,21 +53,14 @@ function AnimatedAmount({ amount, entrance }: { amount: number; entrance: RefObj
       visibility.disconnect();
       window.cancelAnimationFrame(frame);
     };
-    const respectPreference = (event: MediaQueryListEvent) => {
-      if (!event.matches) return;
-      stop();
-      setDisplayed(amount);
-    };
     visibility.observe(counter);
-    preference.addEventListener("change", respectPreference);
     return () => {
       stop();
-      preference.removeEventListener("change", respectPreference);
     };
   }, [amount, entrance]);
 
   return <p ref={text} aria-hidden="true" data-testid="sales-animated-amount"
-    className="mt-2 break-words text-4xl font-bold leading-tight tracking-tight tabular-nums text-white sm:text-5xl lg:text-6xl">
+    className="sales-amount-emphasis mt-2 break-words text-4xl font-bold leading-tight tracking-tight tabular-nums text-white sm:text-5xl lg:text-6xl">
     {pen.format(displayed)}
   </p>;
 }
