@@ -123,11 +123,21 @@ class FreshApiTest(unittest.TestCase):
     def test_real_photo_matches_torchscript_and_model_header(self):
         import torch
 
+        report, model = fresh.load()
         with ZipFile(Path(SOURCES) / "grocery.zip") as archive:
             photos = grocery.manifests(archive, {14, 75})
             example = archive.read(next(e.path for e in photos["test"] if e.coarse == 0))
-            low_score = archive.read(next(e.path for e in photos["val"] if e.path.endswith("/Banana/Banana_002.jpg")))
-        report, model = fresh.load()
+            # Qué foto queda bajo el corte depende del artefacto entrenado (el ajuste en CPU varía entre equipos):
+            # se busca una foto de validación fuera de la taxonomía que el modelo instalado puntúe bajo su umbral.
+            low_score = None
+            for entry in (e for e in photos["val"] if e.y is None):
+                raw = archive.read(entry.path)
+                with torch.inference_mode():
+                    top = model(torch.from_numpy(tensor_array(decode(raw)[0]))[None]).softmax(1).max()
+                if report.revision.umbral is not None and float(top) < report.revision.umbral:
+                    low_score = raw
+                    break
+        self.assertIsNotNone(low_score, "Ninguna foto fuera de la taxonomía queda bajo el umbral de revisión.")
         # El MIME/extension no se usan como prueba de formato: sí los bytes JPEG.
         response = self.send(example, "archivo.txt", "text/plain")
         self.assertEqual(response.status_code, 200, response.text)

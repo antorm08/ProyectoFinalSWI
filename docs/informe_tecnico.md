@@ -19,7 +19,7 @@ demuestra por sí sola que un modelo cargue o que sus predicciones sean precisas
 |---|---|---|
 | Predicción de un problema real | **Tiempo de entrega** (`/retrasos`): anticipar cuánto podría tardar un pedido. | Datos del pedido, origen, destino y fecha o contexto de compra → duración en días y, si se ingresa una fecha, fecha aproximada de llegada. |
 | Predicción con series temporales | **Pronóstico de demanda** (`/demanda`): estimar el volumen diario para planificar personal y capacidad logística. | Horizonte de 7 a 90 días en la interfaz y nivel de banda → histórico, valores pronosticados en gráfico y tabla, y banda diaria si hay modelo entrenado. |
-| Clasificación de imágenes | **Clasificación visual** (`/productos`): sugerir una categoría para una prenda o accesorio de catálogo. | Foto del producto o imagen de ejemplo → categoría propuesta, tres opciones con sus puntuaciones y aviso de baja confianza cuando corresponde. |
+| Clasificación de imágenes | **Catalogación inteligente** (`/smartretail/catalogacion`, versión actual): sugerir la categoría de un producto fresco (fruta o verdura) a partir de su foto. Versión histórica: **Clasificación visual** de prendas (`/productos`). | Foto del producto o una de las seis fotos de ejemplo → categoría sugerida o aviso de revisión manual, tres alternativas con su puntuación y opción de corregir o rechazar. |
 | Clustering | **Segmentación de vendedores** (`/vendedores`): detectar perfiles con diferencias comerciales y logísticas. | Indicadores históricos de vendedores de Olist → tres perfiles con tamaño y métricas promedio, más gráfico y tabla de vendedores. |
 | Resumen de un texto extenso | **Resumen de reseñas** (`/resenas`): condensar texto pegado o identificar opiniones recurrentes en muchos comentarios. | Texto libre o selección por vendedor, categoría o toda la plataforma → frases representativas y temas; con Olist también se muestran indicadores, reclamos, elogios y un resumen ejecutivo. |
 
@@ -75,7 +75,8 @@ está disponible en `http://localhost:8000/docs` cuando el backend está en ejec
 | Panel | `GET /api/health`, `GET /api/demand/forecast` | Estado de archivos y salida del servicio de demanda. |
 | Tiempo de entrega | `POST /api/delay/predict-duration` | Datos del formulario y `delivery_regression_experimental.joblib`. |
 | Demanda | `GET /api/demand/forecast` | `demand_model.joblib`; sin él, estimación provisional identificada como tal. |
-| Imágenes | `POST /api/products/classify` | Imagen recibida y `product_cnn.pt`. |
+| Imágenes (actual) | `POST /api/smartretail/v1/catalogo/clasificar` | Imagen recibida y `data/smartretail/frescos-v1/` (`modelo.pt`, `evaluacion.json`, `manifest.json`). |
+| Imágenes (histórica) | `POST /api/products/classify` | Imagen recibida y `product_cnn.pt`. |
 | Vendedores | `GET /api/sellers/clusters`, `POST /api/sellers/assign` | `seller_clusters.csv` para consultar segmentos y `seller_kmeans.joblib` para asignar métricas vía API. |
 | Reseñas | `POST /api/reviews/summarize`, consultas `GET /api/reviews/*` | Texto ingresado o CSV de Olist, según el modo. |
 
@@ -199,7 +200,147 @@ fuga entre orígenes, métricas y calendario) y `ml/tests/test_demand_api.py` (2
 contrato HTTP y degradación a modo provisional). Ninguna optimiza un SARIMAX. En el frontend, pruebas E2E de la
 pantalla en cuatro tamaños con auditoría de accesibilidad.
 
-#### 2.4.3 Clasificación de imágenes – CNN, Fashion-MNIST, accuracy, matriz de confusión
+#### 2.4.3 Clasificación de imágenes – transfer learning (MobileNetV2) y CNN (Fashion-MNIST)
+
+El componente tiene dos versiones. La **actual** es la catalogación de productos frescos de SmartRetail Perú (M3,
+`/smartretail/catalogacion`). La **histórica** es la clasificación de prendas de CommerceAI (`/productos`), que se
+conserva como regresión. Su descripción completa aparece después de la versión actual.
+
+##### Versión actual: catalogación de productos frescos (SmartRetail M3)
+
+**Problema.** En una bodega, un mercado o un pequeño minimarket peruano, registrar productos sin código de barras
+(frutas y verduras a granel) obliga a elegir la categoría a mano. El componente **sugiere la categoría a partir de una
+foto** del producto. La sugerencia siempre es revisable: el usuario puede aceptarla, corregirla o rechazarla, y no se
+guarda nada. No identifica marcas, variedades, madurez, calidad, precio ni peso.
+
+**Datos.** Grocery Store Dataset (ver §2.5): fotos naturales tomadas con móvil en supermercados, con fondos, luces y
+envases reales. Se usan **8 categorías** gruesas: manzana, melón, naranja, pera, mandarina tipo satsuma, pimiento
+morrón, papa y tomate. Antes de entrenar se excluyeron por su significado la sandía (estaba dentro de *Melon*) y el
+camote (dentro de *Potato*). Se respetan las particiones oficiales: **914 fotos de entrenamiento, 80 de validación y
+868 de test**. Una auditoría previa comprobó que no hay archivos duplicados entre particiones, ni por bytes ni por
+píxeles, y no encontró casi duplicados (dHash ≤ 4).
+
+**Preprocesado** (`backend/app/services/smartretail/fresh_input.py`, compartido por entrenamiento e inferencia):
+
+1. Comprueba que el archivo sea realmente JPEG o PNG, no solo por su extensión.
+2. Corrige la orientación EXIF y convierte a RGB.
+3. Rellena la imagen a cuadrado sin deformarla y la escala a **160 × 160 px**.
+4. La normaliza con la media y la desviación de ImageNet.
+
+**Modelos comparados** (`ml/smartretail/vision_train.py`, protocolo congelado en `docs/smartretail/vision_protocol.json`):
+
+| Método | Idea | Papel |
+|---|---|---|
+| Clase mayoritaria | Siempre responde la clase más frecuente en entrenamiento | Línea base mínima |
+| Regresión logística de color | Histogramas RGB y medias de color por cuadrante | Comprueba si basta con el color |
+| MobileNetV2 con cabeza entrenada | Red convolucional preentrenada en ImageNet, congelada; solo se entrena la última capa (8 salidas) | *Transfer learning* clásico |
+| MobileNetV2 con ajuste parcial | Además de la cabeza, reentrena los dos últimos bloques convolucionales | Adapta más la red, con más riesgo de sobreajuste |
+
+MobileNetV2 es una CNN ligera de 2,2 millones de parámetros, pensada para móviles y CPU. Con menos de mil fotos no
+es viable entrenar una red desde cero; reutilizar los filtros aprendidos en ImageNet (bordes, texturas y formas) sí lo es.
+
+**Regla de selección, fijada antes de ver el test.** Se elige el mejor F1 macro en **validación**. Para aprobar, el
+modelo necesita:
+
+- F1 macro de al menos 0,70;
+- un recall de al menos 0,40 en cada clase;
+- una mejora de al menos 0,04 sobre la logística de color.
+
+Si el ajuste parcial supera a la cabeza congelada por menos de 0,015, se prefiere la cabeza, que es más simple. El test
+solo se usa para informar.
+
+**Resultados.** Se entrenó en dos equipos con el mismo código, los mismos datos (huella verificada) y la misma pareja
+Torch 2.14.1 / torchvision 0.29.1 en CPU:
+
+| Método | F1 macro en validación (Intel i5-8300H) | F1 macro en validación (AMD Ryzen 5 3600) | F1 macro en test | Accuracy en test |
+|---|---:|---:|---:|---:|
+| Clase mayoritaria | 0,054 | 0,054 | 0,060 | 31,8 % |
+| Logística de color | 0,338 | 0,338 | 0,454 | 49,5 % |
+| MobileNetV2, cabeza entrenada | 0,893 | 0,893 | **0,839** | **86,6 %** |
+| MobileNetV2, ajuste parcial | **0,932** | 0,849 | 0,849 / 0,844 | 87,9 % / 87,9 % |
+
+Los dos modelos MobileNetV2 superan ampliamente a las líneas base. La cabeza congelada se reproduce **bit a bit** en
+ambos equipos. El ajuste parcial, en cambio, es **inestable**: con tres semillas su F1 en validación fue
+0,932 / 0,920 / 0,924 en un equipo y 0,849 / 0,916 / 0,940 en el otro. La causa es que solo hay 80 fotos de validación
+(5 por clase en algunas categorías), así que pocas fotos mueven mucho la métrica. Por eso la regla eligió el ajuste
+parcial en el primer equipo y la cabeza congelada en el segundo. En test la diferencia entre ambos es mínima (F1 0,849
+frente a 0,839). Las cifras por clase que siguen corresponden al modelo instalado en la demo (cabeza congelada):
+
+| Clase | Precisión | Recall | F1 | Fotos de test |
+|---|---:|---:|---:|---:|
+| Manzana | 0,895 | 0,924 | 0,909 | 276 |
+| Melón | 0,951 | 0,907 | 0,928 | 107 |
+| Naranja | 0,533 | 0,714 | 0,611 | 56 |
+| Pera | 0,802 | 0,750 | 0,775 | 108 |
+| Mandarina tipo satsuma | 0,698 | 0,544 | 0,612 | 68 |
+| Pimiento morrón | 0,964 | 0,964 | 0,964 | 110 |
+| Papa | 0,955 | 0,977 | 0,966 | 43 |
+| Tomate | 0,959 | 0,940 | 0,949 | 100 |
+
+La matriz de confusión concentra los errores en dos pares de productos parecidos:
+
+- **Cítricos:** 29 satsumas se clasificaron como naranja y 11 naranjas como satsuma.
+- **Pera y manzana:** 24 peras se clasificaron como manzana y 15 manzanas como pera.
+
+La pantalla muestra la matriz completa en **Detalles y evaluación del modelo**.
+
+![Evaluación del modelo en la aplicación](evidencia_catalogacion_frescos/evaluacion-escritorio.png)
+
+**Revisión manual.** Si la puntuación máxima no alcanza un umbral, la API no sugiere categoría (`estado: "revisar"`)
+y muestra las tres alternativas. El umbral se eligió **en validación**: es el que deja revisar el menor número de fotos
+manteniendo al menos un 90 % de acierto entre las sugerencias aceptadas. En la demo es 0,416:
+
+- **Test:** retiene el 99,4 % de las fotos, con un 86,9 % de acierto.
+- **Fotos de productos que no son de las 8 categorías:** solo 12 de 216 bajaron del umbral (por ejemplo, una palta).
+
+Es decir, el umbral **no detecta objetos desconocidos**, y la interfaz lo advierte. Las puntuaciones no están
+calibradas. La curva que sigue muestra el compromiso entre cobertura y acierto en test:
+
+| Umbral | Fotos con sugerencia | Acierto entre ellas |
+|---:|---:|---:|
+| 0,416 (activo) | 99,4 % | 86,9 % |
+| 0,70 | 89,5 % | 91,0 % |
+| 0,90 | 75,0 % | 94,8 % |
+
+**Integración.** La API está bajo `/api/smartretail/v1/catalogo`:
+
+- `GET /categorias` y `GET /modelo` informan de la taxonomía, las métricas y la matriz.
+- `POST /clasificar` recibe la foto como multipart en el campo `imagen` y devuelve `sugerencia` o `revisar`, las tres
+  mejores categorías y la cabecera `X-Model-SHA256`.
+
+Límites y errores:
+
+| Caso | Respuesta |
+|---|---|
+| Foto de más de 5 MiB o de más de 20 megapíxeles | 413 |
+| Archivo corrupto o que no es JPEG/PNG | 400 |
+| Petición sin el campo `imagen` | 422 |
+| Modelo ausente o cuyas huellas no coinciden | 503 (nunca una clase por defecto) |
+
+Antes de cargar el modelo, el backend comprueba la huella SHA-256 de `modelo.pt` y de su informe contra `manifest.json`.
+Para servir solo necesita Torch, no torchvision. Una clasificación completa (decodificar y ejecutar el modelo) tarda una
+mediana de **14 ms** en CPU con 4 hilos.
+
+![Sugerencia con una foto de ejemplo](evidencia_catalogacion_frescos/resultado-ejemplo-escritorio.png)
+
+**Limitaciones.**
+
+- **No está validado en Perú.** Las fotos de Grocery se tomaron en supermercados suecos. Hay un protocolo opcional para
+  evaluar el modelo con fotos de comercios peruanos (apartado final de `docs/smartretail/catalogacion.md`).
+- **Taxonomía cerrada y corta.** Faltan productos peruanos habituales como plátano, palta, limón o cebolla.
+- **El test ya se había consultado** en un estudio de viabilidad anterior, así que se presenta como "test revisitado"
+  y no como evaluación independiente.
+
+Detalle completo: `docs/smartretail/catalogacion.md`.
+
+**Pruebas.**
+
+- `ml/tests/test_smartretail_fresh.py`: 8 pruebas que cubren preprocesado, límites, artefactos manipulados, la API real
+  y la paridad con TorchScript.
+- `frontend/tests/smartretail-fresh.spec.ts`: 3 casos E2E en 4 tamaños de pantalla, con auditoría de accesibilidad.
+  Usan las fotos de ejemplo incluidas en `frontend/public/ejemplos-frescos/`.
+
+##### Versión histórica: clasificación de prendas con Fashion-MNIST (CommerceAI)
 
 **Problema.** En un marketplace, cada vendedor publica productos con una categoría que a menudo falta o es incorrecta.
 El componente propone automáticamente la categoría de un producto a partir de su foto, para agilizar el alta en el
@@ -404,7 +545,7 @@ de nota 3 cuentan en los totales, pero no en reclamos ni en elogios.
 **Pruebas.** `ml/tests/test_reviews.py` (17 pruebas: limpieza, temas en portugués y español, TextRank, MMR, indicadores
 por grupo, API y datos reales de Olist) y pruebas E2E con Playwright de la página de reseñas en cuatro tamaños de
 pantalla, con auditoría de accesibilidad.
-### 2.5 Datos (Olist, Fashion-MNIST)
+### 2.5 Datos (Olist, Fashion-MNIST, Grocery Store Dataset)
 
 #### Olist
 
@@ -443,6 +584,21 @@ comienzos de 2017, y el descenso final del archivo a partir del 2018-08-19 (§2.
 
 Cada imagen se creó recortando la foto original del producto, escalando su lado mayor a 28 px y centrándola; el
 preprocesado del backend reproduce ese proceso con las fotos que suben los usuarios (§2.4.3).
+
+#### Grocery Store Dataset
+
+| | |
+|---|---|
+| Origen | Klasson, M., Zhang, C. y Kjellström, H. (2019). *A Hierarchical Grocery Store Image Dataset with Visual and Semantic Labels*. WACV 2019. [Repositorio](https://github.com/marcusklasson/GroceryStoreDataset), revisión `fc80ba9` |
+| Licencia | MIT (el repositorio pide citar el artículo) |
+| Contenido | 5.421 fotos naturales tomadas con móvil en supermercados (2.640 de entrenamiento, 296 de validación y 2.485 de test), en 81 clases finas y 43 gruesas |
+| Formato | JPEG RGB de 348 × 348, 348 × 464 o 464 × 348 px |
+| Subconjunto usado | 8 clases gruesas de frutas y verduras: 914 entrenamiento / 80 validación / 868 test (sin sandía ni camote) |
+| Obtención | ZIP de 123,5 MB verificado por tamaño y SHA-256 contra `docs/smartretail/sources.json`; se guarda en `data/smartretail/fuentes/`, fuera de Git |
+| Pesos iniciales | MobileNetV2 `IMAGENET1K_V2` de torchvision (14,3 MB), también verificados por huella |
+
+Solo se versionan en Git seis fotos del test oficial, como ejemplos de la interfaz, con su licencia
+(`frontend/public/ejemplos-frescos/LICENSE`).
 
 ## 3. Público objetivo
 
@@ -492,7 +648,7 @@ no de fiabilidad en producción ni de corrección sobre cualquier entrada.
 |---|---|
 | Tiempo de entrega | [Predicción con fecha](evidencia_tiempo_entrega/prediccion-con-fecha-escritorio.png) y [evaluación retrospectiva](evaluacion_tiempo_entrega.md). |
 | Demanda | [Gráfico y tabla de la banda](evidencia_demanda/banda-y-tabla-escritorio.png) (captura de referencia) y [métricas del modelo de la demo](demanda_metricas.json). |
-| Imágenes | [Aviso de revisión](evidencia_clasificacion_productos/baja-confianza-escritorio.png) (captura de referencia) y [métricas y hash de la CNN de la demo](clasificacion_productos_metricas.json). |
+| Imágenes | Actual: [sugerencia con foto de ejemplo](evidencia_catalogacion_frescos/resultado-ejemplo-escritorio.png), [revisión manual](evidencia_catalogacion_frescos/revision-manual-escritorio.png) y [evaluación](smartretail/catalogacion.md). Histórica: [aviso de revisión](evidencia_clasificacion_productos/baja-confianza-escritorio.png) y [métricas de la CNN](clasificacion_productos_metricas.json). |
 | Vendedores | [Perfiles, Silhouette y hashes de los dos artefactos](activacion_vendedores_metricas.json). |
 | Texto | [Resumen de texto pegado](evidencia_resumen_resenas/texto-escritorio.png) y [comparación de métodos](evaluacion_resumen.md). |
 

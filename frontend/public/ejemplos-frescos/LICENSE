@@ -1,0 +1,34 @@
+Fotografías de ejemplo tomadas sin modificar del conjunto de test oficial de Grocery Store Dataset
+(https://github.com/marcusklasson/GroceryStoreDataset, revisión fc80ba90f803d79d0383df52c5a4ac5de99ff6fc).
+Klasson, M., Zhang, C. y Kjellström, H. A Hierarchical Grocery Store Image Dataset with Visual and Semantic Labels. WACV 2019.
+
+- manzana.jpg <- dataset/test/Fruit/Apple/Pink-Lady/Pink-Lady_021.jpg
+- naranja.jpg <- dataset/test/Fruit/Orange/Orange_031.jpg
+- pera.jpg <- dataset/test/Fruit/Pear/Conference/Conference_026.jpg
+- pimiento.jpg <- dataset/test/Vegetables/Pepper/Red-Bell-Pepper/Red-Bell-Pepper_019.jpg
+- papa.jpg <- dataset/test/Vegetables/Potato/Solid-Potato/Solid-Potato_003.jpg
+- tomate.jpg <- dataset/test/Vegetables/Tomato/Vine-Tomato/Vine-Tomato_025.jpg
+
+Licencia original del conjunto de datos:
+
+MIT License
+
+Copyright (c) 2019 Marcus Klasson
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

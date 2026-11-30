@@ -79,6 +79,54 @@ Pruebas del componente (desde la raíz):
 backend\.venv\Scripts\python.exe -m unittest ml.tests.test_products -v
 ```
 
+### Catalogación de productos frescos (SmartRetail M3 · MobileNetV2 · Grocery Store Dataset)
+
+Es el clasificador de imágenes de la aplicación SmartRetail (`/smartretail/catalogacion`). No necesita GPU.
+
+**1. Descargar las fuentes** (~138 MB) en `data/smartretail/fuentes/`. Los nombres y las URL deben ser exactamente
+estos, porque el verificador comprueba tamaño y SHA-256 contra `docs/smartretail/sources.json`:
+
+```powershell
+New-Item -ItemType Directory -Force data\smartretail\fuentes | Out-Null
+curl.exe -L -o data\smartretail\fuentes\grocery.zip https://codeload.github.com/marcusklasson/GroceryStoreDataset/zip/refs/heads/master
+curl.exe -L -o data\smartretail\fuentes\mobilenet_v2-7ebf99e0.pth https://download.pytorch.org/models/mobilenet_v2-7ebf99e0.pth
+```
+
+**2. Instalar la pareja Torch/torchvision de entrenamiento** en una carpeta aparte (~550 MB), sin tocar el entorno
+del backend. Es la pareja con la que se obtuvieron y documentaron los resultados:
+
+```powershell
+backend\.venv\Scripts\python.exe -m pip install --target data\smartretail\vision-cpu --no-deps -r ml\smartretail\requirements-vision-cpu.txt
+```
+
+**3. Verificar las fuentes y entrenar** (~5 min en una CPU de 6 núcleos, como un Ryzen 5 3600):
+
+```powershell
+$env:PYTHONPATH = "data\smartretail\vision-cpu;backend"
+$env:OMP_NUM_THREADS = '4'
+backend\.venv\Scripts\python.exe -B -m ml.smartretail.verify_sources --root data\smartretail\fuentes --module M3
+backend\.venv\Scripts\python.exe -B -m ml.smartretail.vision_train --root data\smartretail\fuentes --output data\smartretail\frescos-v1
+Remove-Item Env:PYTHONPATH
+```
+
+- El verificador debe mostrar **2/2** fuentes correctas. Si falla, el ZIP no es el del manifiesto: vuelve a descargarlo.
+- El entrenamiento audita el ZIP, compara cuatro métodos (clase mayoritaria, logística de color, MobileNetV2 con cabeza
+  entrenada y con ajuste parcial), fija el umbral de revisión en validación y exporta `modelo.pt` (TorchScript),
+  `evaluacion.json` y `manifest.json`. No sobrescribe: si la carpeta de salida ya existe, usa otra.
+- Para servir **no** hace falta la pareja de entrenamiento: el backend carga el TorchScript con el Torch normal del
+  entorno. Si eliges otra carpeta de salida, configura `SMARTRETAIL_FRESH_DIR`.
+
+Comprobación: reinicia el backend. `GET http://localhost:8000/api/smartretail/v1/catalogo/modelo` debe devolver
+`"estado": "disponible"` y ocho categorías, y la pantalla **Catalogación inteligente** debe mostrar el formulario.
+
+Pruebas del componente (desde la raíz, con la pareja de entrenamiento en el `PYTHONPATH` y las fuentes descargadas):
+
+```powershell
+$env:PYTHONPATH = "data\smartretail\vision-cpu;backend"
+$env:SMARTRETAIL_GROCERY_ROOT = "data\smartretail\fuentes"
+backend\.venv\Scripts\python.exe -B -m unittest ml.tests.test_smartretail_fresh -v
+```
+
 ### Segmentación de vendedores (K-Means · Olist)
 
 ```powershell
@@ -123,5 +171,13 @@ El frontend queda en <http://localhost:8080>; el backend monta los CSV y los art
   el motivo en el registro del backend. Genera un candidato con rutas nuevas como en §4.
 - **`FileExistsError` al lanzar `ml.evaluate_demand`**: es deliberado, para no pisar resultados ya publicados. Usa
   `--output` con otra carpeta.
+- **Catalogación inteligente muestra "El modelo de frescos no está instalado."**: falta `data/smartretail/frescos-v1/`
+  (o la ruta de `SMARTRETAIL_FRESH_DIR`). Entrena el modelo como en §4 y reinicia el backend.
+- **"El artefacto no supera la verificación de frescos en CPU."**: algún archivo de `frescos-v1` se modificó o está
+  incompleto (las huellas de `manifest.json` no coinciden). Vuelve a entrenar en una carpeta nueva; no edites esos archivos.
+- **El verificador de fuentes falla con `grocery.zip`**: se descargó otro ZIP (por ejemplo, el de un commit concreto,
+  que cambia la huella). Descárgalo de nuevo con la URL `refs/heads/master` de §4.
+- **`ModuleNotFoundError: No module named 'torchvision'` al entrenar M3**: falta `PYTHONPATH` con la carpeta
+  `data\smartretail\vision-cpu` del paso 2 de §4.
 - **Las pruebas E2E no arrancan el navegador en Linux**: `playwright.config.ts` usa Edge por omisión. Ejecuta
   `PW_CHANNEL=chromium npm run test:e2e` después de `npx playwright install chromium`.

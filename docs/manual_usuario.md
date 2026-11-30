@@ -65,7 +65,73 @@ Por eso el pronóstico arranca el 19 de agosto de 2018; las compras aisladas pos
   ocho la demanda de un día normal, y eso ocurrió **una sola vez**: el modelo sabe qué día cae, pero no cuánto subirá.
 - El detalle completo de cómo se midió todo esto está en `docs/evaluacion_demanda.md`.
 
-## 4. Clasificación de productos
+## 4. Clasificación de imágenes
+
+La aplicación tiene dos clasificadores de fotos. El actual es **Catalogación inteligente**, de SmartRetail Perú, para
+frutas y verduras (§4.1). El histórico es **Clasificación visual**, de CommerceAI, para prendas (§4.2).
+
+### 4.1 Catalogación inteligente (productos frescos)
+
+**Para qué sirve:** sugerir la categoría de una fruta o verdura a partir de una foto. Sirve, por ejemplo, para
+registrar productos a granel en una bodega o minimarket sin buscar la categoría en una lista. Tú decides siempre si
+aceptas, corriges o rechazas la sugerencia.
+
+**Dónde:** menú lateral → **Catalogación inteligente** (ruta `/smartretail/catalogacion`).
+
+![Pantalla de catalogación](evidencia_catalogacion_frescos/inicio-escritorio.png)
+
+#### Cómo se usa
+
+1. Pulsa **Elegir archivo** y selecciona una foto JPEG o PNG (hasta 5 MiB y 20 megapíxeles). Después pulsa
+   **Clasificar fotografía**.
+2. También puedes pulsar una de las **fotos de ejemplo** (manzana, naranja, pera, pimiento, papa o tomate). En ese caso
+   la clasificación empieza sola.
+3. A la izquierda verás la foto y, a la derecha, el resultado.
+
+![Resultado con una foto de ejemplo](evidencia_catalogacion_frescos/resultado-ejemplo-escritorio.png)
+
+#### Cómo leer el resultado
+
+- **Categoría sugerida:** la categoría más probable según el modelo.
+- **Alternativas · puntuaciones sin calibrar:** las tres categorías con mayor puntuación. La puntuación ordena las
+  opciones, pero **no es una probabilidad de acierto**. Si dos están cerca, el modelo duda entre ellas.
+- **Elegir otra categoría:** si la sugerencia es incorrecta, elige la correcta en la lista.
+- **Rechazar resultado:** descarta la sugerencia.
+
+La corrección y el rechazo solo afectan a la pantalla: no se guardan ni cambian el modelo.
+
+El modelo reconoce **8 categorías**: manzana, melón, naranja, pera, mandarina tipo satsuma, pimiento morrón, papa y
+tomate. Acierta aproximadamente el **87 %** de las fotos de prueba. Donde más se equivoca es entre **naranja y
+mandarina**, y entre **pera y manzana**. Puedes ver el detalle por categoría y la matriz de confusión en el botón
+**Detalles y evaluación del modelo**.
+
+![Detalles y evaluación del modelo](evidencia_catalogacion_frescos/evaluacion-escritorio.png)
+
+#### Avisos y errores
+
+| Lo que ves | Qué significa | Qué hacer |
+|---|---|---|
+| Aviso amarillo **"Revisión manual"**, sin categoría sugerida | La puntuación más alta no llega al umbral: el modelo no está seguro | Revisa las alternativas o elige la categoría a mano |
+| **"La imagen no se pudo leer o está corrupta."** o **"Solo se admiten archivos JPEG y PNG reales."** | El archivo no es una foto válida | Vuelve a exportar la foto en JPG o PNG |
+| **"La imagen excede 5 MiB."** o **"La imagen excede 20 megapíxeles."** | La foto es demasiado grande | Reduce su tamaño o resolución |
+| **"El modelo de frescos no está instalado."** (sin formulario) | El servidor no tiene el modelo entrenado | Avisa al administrador (manual de instalación, §4) |
+
+![Revisión manual con un producto que no está en el catálogo](evidencia_catalogacion_frescos/revision-manual-escritorio.png)
+
+#### Consejos y límites
+
+- Fotografía **un solo tipo de producto**, que se vea bien y llene buena parte de la foto.
+- **Cualquier foto recibe alguna de las 8 categorías**, aunque muestre otro producto. El aviso de revisión manual
+  ayuda en algunos casos (como la palta de la captura), pero la mayoría de productos desconocidos **no** lo activan.
+  Si el producto no es de las 8 categorías, ignora la sugerencia.
+- El modelo se entrenó con fotos de supermercados de Suecia. **No se ha comprobado con fotos de comercios peruanos**.
+- No identifica variedad, madurez, calidad, precio ni peso.
+
+En el móvil, el resultado aparece debajo de la foto.
+
+![Vista en el móvil](evidencia_catalogacion_frescos/resultado-ejemplo-movil.png)
+
+### 4.2 Clasificación visual de prendas (CommerceAI, versión histórica)
 
 **Para qué sirve:** proponer la categoría de una prenda o accesorio a partir de su foto, por ejemplo al dar de alta un
 producto en el catálogo o para revisar productos mal categorizados.
@@ -74,7 +140,7 @@ producto en el catálogo o para revisar productos mal categorizados.
 
 ![Pantalla de clasificación visual](evidencia_clasificacion_productos/inicio-escritorio.png)
 
-### Cómo se usa
+#### Cómo se usa
 
 1. Pulsa **Elegir archivo** y selecciona una foto (JPG, PNG o WebP, hasta 5 MB).
    También puedes pulsar uno de los **ejemplos** (camisa, pantalón, vestido, zapatilla, bolso o botín), que son fotos
@@ -83,7 +149,7 @@ producto en el catálogo o para revisar productos mal categorizados.
 
 ![Resultado con un ejemplo](evidencia_clasificacion_productos/resultado-ejemplo-escritorio.png)
 
-### Cómo leer el resultado
+#### Cómo leer el resultado
 
 - **Categoría propuesta:** la categoría más probable según el modelo.
 - **Confianza del modelo:** probabilidad que el modelo asigna a esa categoría. Es una guía, no una garantía de acierto.
@@ -94,7 +160,7 @@ El clasificador reconoce **10 categorías**: camiseta/top, pantalón, jersey, ve
 bolso y botín. Consulta las [métricas ligadas al artefacto activo](clasificacion_productos_metricas.json).
 Los resultados del test de Fashion-MNIST no acreditan la misma precisión en fotos de catálogo.
 
-### Avisos y errores
+#### Avisos y errores
 
 | Lo que ves | Qué significa | Qué hacer |
 |---|---|---|
@@ -108,7 +174,7 @@ Los resultados del test de Fashion-MNIST no acreditan la misma precisión en fot
 
 ![Error sin prenda visible](evidencia_clasificacion_productos/error-sin-prenda-escritorio.png)
 
-### Consejos para obtener buenos resultados
+#### Consejos para obtener buenos resultados
 
 - **Una sola prenda por foto**, completa y sin cortar.
 - **Fondo liso** (pared, mesa o suelo de un solo color). No hace falta que la prenda llene la foto: la imagen se
@@ -119,6 +185,7 @@ Los resultados del test de Fashion-MNIST no acreditan la misma precisión en fot
 En el móvil, el resultado aparece debajo de la imagen.
 
 ![Vista en el móvil](evidencia_clasificacion_productos/resultado-movil.png)
+
 ## 5. Segmentación de vendedores
 
 En **Segmentación de vendedores** (`/vendedores`) compara tres perfiles obtenidos con K-Means de

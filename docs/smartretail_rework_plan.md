@@ -18,7 +18,7 @@ El `git status` inicial mostró solo `?? docs/contexto_tecnico_reformulacion.md`
 | 3 | M1 · Estimación comercial | Integrado como referencia transversal con abstención. [Protocolo y resultados](smartretail/estimacion.md); comparación 2025 retrospectiva. |
 | 4 | M4 · Perfilamiento | Integrado para exploración agregada: dos perfiles ENAHO bajo una representación explícita. [Protocolo, resultados y sensibilidad](smartretail/perfiles.md). |
 | 5 | M3 · Frescos por foto | Integrado y evaluado en Grocery Store Dataset; [resultados y entorno CPU](smartretail/catalogacion.md). Generalización peruana no validada. |
-| 6 | Dashboard, navegación y presentación | Pendiente. |
+| 6 | Dashboard, navegación y presentación | Integrado: inicio con estado de los cinco módulos y navegación común. [Integración](smartretail/integracion.md). |
 | 7 | Instalación limpia y validación final | Pendiente. |
 
 En adelante, distinguir **propuesto** (contrato aprobado), **implementado** (código ejecutable), **evaluado offline** (resultados trazables, sin inferencia web), **integrado** (API y UI consumen salida real), y **verificado** (pruebas, instalación y alcance aprobados). Un resultado del estudio previo no es una evaluación final. Un módulo puede estar verificado para demo y seguir condicionado para uso operativo.

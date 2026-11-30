@@ -1,13 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { fileURLToPath } from "node:url";
 
 const api = "http://localhost:8000/api/smartretail/v1/catalogo";
+// Foto oficial de test de Grocery incluida como ejemplo (MIT); se puede sustituir con la variable de entorno.
+const ejemplo = fileURLToPath(new URL("../public/ejemplos-frescos/manzana.jpg", import.meta.url));
 
 test("carga una foto de Grocery, muestra la clasificación real y permite revisarla", async ({ page }) => {
-  const file = process.env.SMARTRETAIL_GROCERY_SMOKE_IMAGE;
-  expect(file, "Extraer una foto oficial con el procedimiento de la documentación M3").toBeTruthy();
+  const file = process.env.SMARTRETAIL_GROCERY_SMOKE_IMAGE || ejemplo;
   await page.goto("/smartretail/catalogacion");
-  await page.getByLabel("Seleccionar fotografía").setInputFiles(file!);
+  await page.getByLabel("Seleccionar fotografía").setInputFiles(file);
   await expect(page.getByRole("img", { name: /Vista previa/ })).toBeVisible();
   const response = page.waitForResponse(res => res.url() === `${api}/clasificar` && res.ok());
   await page.getByRole("button", { name: "Clasificar fotografía" }).click();
@@ -30,6 +32,18 @@ test("carga una foto de Grocery, muestra la clasificación real y permite revisa
   await dialog.getByRole("button", { name: "Cerrar" }).click();
   await expect(page.getByText(/Resultado rechazado/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+  expect((await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa"]).analyze()).violations).toEqual([]);
+});
+
+test("clasifica una foto de ejemplo con un solo clic", async ({ page }) => {
+  await page.goto("/smartretail/catalogacion");
+  const response = page.waitForResponse(res => res.url() === `${api}/clasificar` && res.ok());
+  await page.getByRole("button", { name: "Probar con el ejemplo: Tomate" }).click();
+  const result = await (await response).json();
+  expect(result.estado).toBe("sugerencia");
+  expect(result.top_k[0].clase_id).toBe("tomate");
+  await expect(page.getByRole("img", { name: /Vista previa/ })).toBeVisible();
+  await expect(page.getByText("Categoría sugerida", { exact: true })).toBeVisible();
   expect((await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa"]).analyze()).violations).toEqual([]);
 });
 
