@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { classifyFresh, freshModel, type FreshModel, type FreshResult } from "../../api/fresh";
 import { ChartCard, EmptyState, ErrorBox, FormField, LoadingState, MetricCard, Notice, PageHeader, StatusBadge } from "../../components/common";
 import EvaluationDialog from "../../components/EvaluationDialog";
@@ -11,6 +11,16 @@ const names: Record<string, string> = {
 };
 const pct = new Intl.NumberFormat("es-PE", { style: "percent", maximumFractionDigits: 1 });
 const decimal = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 3 });
+// Fotos naturales del test oficial de Grocery Store Dataset (MIT, © 2019 Marcus Klasson); ver public/ejemplos-frescos/LICENSE.
+const EJEMPLOS = [
+  { slug: "manzana", label: "Manzana" },
+  { slug: "naranja", label: "Naranja" },
+  { slug: "pera", label: "Pera" },
+  { slug: "pimiento", label: "Pimiento" },
+  { slug: "papa", label: "Papa" },
+  { slug: "tomate", label: "Tomate" },
+] as const;
+const ejemploUrl = (slug: string) => `${import.meta.env.BASE_URL}ejemplos-frescos/${slug}.jpg`;
 const score = (value: number | null) => value === null ? "—" : pct.format(value);
 
 function Evaluation({ model }: { model: FreshModel }) {
@@ -75,6 +85,8 @@ export default function FreshProducts() {
   const [invalid, setInvalid] = useState("");
   const [choice, setChoice] = useState("");
   const [rejected, setRejected] = useState(false);
+  const [loadingExample, setLoadingExample] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!file) { setPreview(""); return; }
     const url = URL.createObjectURL(file);
@@ -84,6 +96,22 @@ export default function FreshProducts() {
   const installed = model.data?.estado === "disponible";
   const result = request.data;
   const resetFeedback = () => { setChoice(""); setRejected(false); };
+  const selectExample = async (slug: string) => {
+    request.reset(); resetFeedback(); setLoadingExample(slug);
+    try {
+      const res = await fetch(ejemploUrl(slug));
+      if (!res.ok) throw new Error();
+      const blob = await res.blob();
+      const example = new File([blob], `ejemplo-${slug}.jpg`, { type: "image/jpeg" });
+      if (inputRef.current) inputRef.current.value = "";
+      setInvalid(""); setFile(example);
+      void request.run(signal => classifyFresh(example, signal));
+    } catch {
+      setFile(null); setInvalid("No se pudo cargar la fotografía de ejemplo. Inténtalo de nuevo.");
+    } finally {
+      setLoadingExample("");
+    }
+  };
   return <div className="mx-auto max-w-6xl space-y-4">
     <PageHeader eyebrow="SmartRetail Perú · Catalogación visual" title="Categorías de productos frescos"
       subtitle="Carga la foto de un solo producto para obtener una sugerencia que puedas revisar. No identifica marcas, SKU ni variedades agrícolas."
@@ -101,7 +129,7 @@ export default function FreshProducts() {
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <ChartCard title="Fotografía" description="JPEG o PNG, hasta 5 MiB y 20 megapíxeles. La foto se procesa para responder, sin guardarse en un catálogo.">
           <FormField id="fresh-photo" label="Seleccionar fotografía">
-            <input id="fresh-photo" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+            <input ref={inputRef} id="fresh-photo" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png"
               className="input min-h-11 file:mr-3 file:rounded-md file:border-0 file:bg-brand-100 file:px-3 file:py-1 file:font-semibold file:text-brand-700"
               onChange={e => {
                 request.reset(); resetFeedback();
@@ -111,6 +139,17 @@ export default function FreshProducts() {
               }} />
           </FormField>
           <ErrorBox>{invalid}</ErrorBox>
+          <fieldset className="mt-3">
+            <legend className="mb-2 text-xs font-semibold text-slate-600">O prueba con una foto de ejemplo</legend>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+              {EJEMPLOS.map(ej => <button key={ej.slug} type="button" onClick={() => void selectExample(ej.slug)}
+                disabled={request.loading || loadingExample !== ""} aria-label={`Probar con el ejemplo: ${ej.label}`}
+                className="flex min-h-11 flex-col items-center gap-1 rounded-lg border border-slate-200 bg-white p-1.5 text-xs text-slate-600 transition hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600 disabled:cursor-wait disabled:opacity-60">
+                <img src={ejemploUrl(ej.slug)} alt="" className="h-12 w-12 rounded object-cover" loading="lazy" />
+                <span>{ej.label}</span>
+              </button>)}
+            </div>
+          </fieldset>
           <div className="my-3 rounded-xl border border-dashed border-blue-200 bg-brand-50/60 p-2">
             {preview ? <img src={preview} className="mx-auto max-h-64 max-w-full object-contain" alt="Vista previa de la fotografía seleccionada" />
               : <EmptyState icon="image" title="Selecciona una fotografía" description="Prefiere un producto visible y un fondo sencillo." />}

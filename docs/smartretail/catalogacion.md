@@ -138,7 +138,7 @@ npm.cmd --prefix frontend run dev
 
 El backend debe tener las dependencias de `backend/requirements.txt` y las dependencias transitivas normales de Torch ya instaladas para usar `--no-deps`; en un entorno nuevo, instala la pareja con sus dependencias (`pip install -r ...`, sin `--target --no-deps`). Para reproducir la corrida: NumPy 2.5.5, Pillow 13.0.0 y scikit-learn 1.9.1. Usar un directorio nuevo si existe la salida y, si cambia la ubicación, configurar `SMARTRETAIL_FRESH_DIR`. Abrir `http://localhost:5173/smartretail/catalogacion`. Se generan `modelo.pt` TorchScript, `evaluacion.json` y `manifest.json`. Mantenerlos locales y de solo lectura para el servicio: un hash verifica integridad frente a un manifiesto confiable, no autentica archivos de terceros.
 
-Para pruebas con fotografías reales, define `SMARTRETAIL_GROCERY_ROOT` con la carpeta de insumos. Para Playwright, extrae temporalmente del ZIP verificado `dataset/test/Fruit/Apple/Golden-Delicious/Golden-Delicious_001.jpg` (bajo el prefijo `GroceryStoreDataset-master/`), define `SMARTRETAIL_GROCERY_SMOKE_IMAGE` con su ruta fuera de Git, y ejecuta `npm.cmd --prefix frontend run test:e2e -- smartretail-fresh` con servicios activos.
+Para pruebas con fotografías reales, define `SMARTRETAIL_GROCERY_ROOT` con la carpeta de insumos. Playwright usa por omisión la foto de ejemplo `frontend/public/ejemplos-frescos/manzana.jpg` (ver *Fotos de ejemplo*); `SMARTRETAIL_GROCERY_SMOKE_IMAGE` permite sustituirla por otra foto. Ejecuta `npm.cmd --prefix frontend run test:e2e -- smartretail-fresh` con servicios activos.
 
 ```powershell
 $env:SMARTRETAIL_GROCERY_ROOT = $fuentes
@@ -152,6 +152,62 @@ $env:SMARTRETAIL_GROCERY_ROOT = $fuentes
 - TypeScript/Vite aprobó con el aviso previo de tamaño del paquete principal. Docker Compose no se probó: Docker no está disponible en el equipo.
 
 **45 comprobaciones Playwright aprobadas:** 8 de M3 en Edge en `desktop` (1440×1000), `compact-desktop` (1024×900), `tablet` (768×1024) y `mobile` (375×812), más 37 regresiones en `desktop` (29 históricas y 8 de M1/M2/M4/M5). El flujo de M3 usa una foto oficial de Grocery, backend real y auditoría axe; para el caso de modelo ausente simula solo el estado del catálogo, no una predicción.
+
+## Reproducción en un segundo equipo
+
+El 29 de noviembre de 2026 se repitió la corrida completa en un **AMD Ryzen 5 3600** (Windows 11). Se usaron las mismas
+fuentes (2/2 verificadas por tamaño y SHA-256), la misma pareja Torch 2.14.1+cpu / torchvision 0.29.1+cpu en una carpeta
+aislada, NumPy 2.5.5, Pillow 13.0.0, scikit-learn 1.9.1 y 4 hilos. La auditoría del ZIP coincidió exactamente
+(914/80/868 por clase, sin duplicados ni candidatos dHash).
+
+| Método | F1 macro val (i5-8300H) | F1 macro val (Ryzen 5 3600) | F1 macro test (i5) | F1 macro test (Ryzen) |
+|---|---:|---:|---:|---:|
+| Mayoría | 0,0539 | 0,0539 | 0,0603 | 0,0603 |
+| Logística RGB | 0,3375 | 0,3375 | 0,4543 | 0,4543 |
+| MobileNetV2 congelada | 0,8928 | 0,8928 | 0,8392 | 0,8392 |
+| MobileNetV2 parcial | 0,9322 | **0,8493** | 0,8485 | 0,8444 |
+
+- **Mayoría, logística y cabeza congelada se reprodujeron exactamente.**
+- **El ajuste parcial no se reprodujo.** Su F1 en validación por semilla fue 0,8493 / 0,9163 / 0,9396, frente a
+  0,9322 / 0,9196 / 0,9237. El ajuste del backbone en CPU no es determinista entre microarquitecturas, y con 80 fotos de
+  validación (cinco por clase en cuatro categorías) unas pocas fotos cambian la métrica.
+- **Con la semilla principal, la regla congelada eligió aquí la cabeza congelada.** No se modificó el protocolo para
+  forzar la elección anterior.
+
+Snapshot resultante, instalado para la demo en este equipo:
+
+| | Valor |
+|---|---|
+| Modelo | `mobilenet_congelada` |
+| Umbral de revisión | 0,41570485 |
+| Cobertura, validación | 80/80 (92,50 % de exactitud) |
+| Cobertura, test revisitado | 863/868 (86,91 % de exactitud) |
+| Fotos fuera de la taxonomía que superan el corte | 204 de 216 |
+| Paridad TorchScript | Error máximo de 0,0000429 en los logits |
+| Latencia de bytes a softmax | Mediana 13,9 ms, P95 15,6 ms |
+| SHA-256 de `modelo.pt` | `1a25ece1bef2dcf07052dedd71cb1b365d4bf32acdb03485745c1efcc7506362` |
+
+Consecuencias:
+
+- **Qué modelo se instala depende del equipo** en que se entrene. El backend no fija un modelo concreto: valida el
+  conjunto `modelo.pt` + `evaluacion.json` + `manifest.json`, y la pantalla muestra el modelo elegido y sus métricas.
+  Para tener el mismo binario en varios equipos, copia la carpeta `frescos-v1` aprobada en vez de reentrenar.
+- **La prueba con foto real ya no depende de un modelo concreto.** `test_real_photo_matches_torchscript_and_model_header`
+  exigía que `Banana_002` de validación quedara bajo el corte, algo propio del snapshot anterior. Ahora busca una foto de
+  validación fuera de la taxonomía que el modelo instalado puntúe por debajo de su umbral.
+- **Resultados de las pruebas con este snapshot:**
+  - Python: 8/8 de M3.
+  - Playwright: 12/12 de M3 (3 casos × 4 tamaños).
+
+## Fotos de ejemplo
+
+`frontend/public/ejemplos-frescos/` incluye seis fotos **sin modificar** del test oficial de Grocery (licencia MIT),
+con su atribución en `LICENSE`: manzana, naranja, pera, pimiento, papa y tomate. Se eligieron entre las que el modelo
+clasifica correctamente y se revisaron a mano: no aparecen personas. La pantalla las ofrece como botones de prueba y
+Playwright las usa sin necesidad de extraer fotos del ZIP.
+
+Son fotos del test, así que **no sirven como evidencia de rendimiento**: solo demuestran el flujo. Es una excepción
+deliberada a la regla de no versionar fotos, limitada a fotos del dataset con licencia MIT.
 
 ## Protocolo opcional para evaluación externa peruana
 
